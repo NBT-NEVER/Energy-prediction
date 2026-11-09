@@ -1,0 +1,50 @@
+{
+  "schema_version": "4.1-four-uav-14d-v1",
+  "model_input_dimension": 14,
+  "feature_columns": [
+    "time_s",
+    "task_duration_s",
+    "position_x_m",
+    "position_y_m",
+    "position_z_m",
+    "wind_speed",
+    "wind_angle",
+    "payload_g",
+    "planned"
+  ],
+  "model_feature_columns": [
+    "time_s",
+    "task_duration_s",
+    "position_x_m",
+    "position_y_m",
+    "position_z_m",
+    "wind_speed",
+    "wind_angle",
+    "payload_g",
+    "planned",
+    "position_x_m_sma",
+    "position_y_m_sma",
+    "position_z_m_sma",
+    "wind_speed_sma",
+    "wind_angle_sma"
+  ],
+  "sma_feature_columns": [
+    "position_x_m_sma",
+    "position_y_m_sma",
+    "position_z_m_sma",
+    "wind_speed_sma",
+    "wind_angle_sma"
+  ],
+  "uav_mapping": {
+    "1": "dji_matrice_100_data/Source",
+    "2": "AMOVFLY-Dataset/UavY",
+    "3": "AMOVFLY-Dataset/UavR",
+    "4": "AMOVFLY-Dataset/UavG"
+  },
+  "routing_only_columns": [
+    "uav_type"
+  ],
+  "wind_angle": "atan2(east,north), radians",
+  "split_policy": "DJI原4.1完整flight留出；AMOVFLY完整flight及同时飞行组70/15/15；val组交替分selection/calibration",
+  "input_boundary": "历史位置、风和状态取自实飞记录，属于规划代理回放，不代表独立真实计划轨迹的部署验证"
+}

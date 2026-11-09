@@ -12,7 +12,7 @@ import argparse
 import json
 from pathlib import Path
 
-from config import build_config
+from config import build_uav_config
 from data_utils import prepare_dataset
 
 
@@ -43,7 +43,7 @@ def main() -> None:
         for key, value in {"data_dir": args.data_dir, "source_archive": args.source_archive}.items()
         if value is not None
     }
-    summary = prepare_dataset(build_config(**overrides), force=args.force)
+    summary = prepare_dataset(build_uav_config(1, **overrides), force=args.force)
     print(json.dumps(summary, ensure_ascii=False, indent=2))
 
 

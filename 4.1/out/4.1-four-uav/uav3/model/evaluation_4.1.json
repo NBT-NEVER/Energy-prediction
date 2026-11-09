@@ -1,0 +1,50 @@
+{
+  "uav_type": 3,
+  "name": "无人机3-AMOVFLY-R",
+  "test_rows": 32331,
+  "test_flights": 11,
+  "model_input_dimension": 14,
+  "uav_type_enters_network": false,
+  "tcn_power_wape_percent": 8.771705616808337,
+  "rls_power_wape_percent": 8.211130390629316,
+  "tcn_task_energy_wape_percent": 2.9981482661621413,
+  "rls_task_energy_wape_percent": 1.2108253099555342,
+  "tcn_start_coverage_percent": 90.9090909090909,
+  "tcn_start_mean_width_wh": 5.127857281096623,
+  "tcn_start_interval_score_wh": 12.64380352212203,
+  "online_coverage_percent": 97.09023370995202,
+  "online_mean_width_wh": 29.93724602563226,
+  "online_interval_score_wh": 29.97579450001062,
+  "online_points": 6461,
+  "nominal_confidence": 0.95,
+  "online_flight_equal_coverage_percent": 97.26526898070534,
+  "whole_trace_coverage_percent": 54.54545454545454,
+  "interval_parameters": {
+    "version": "4.1",
+    "interval_formula_version": "residual-drift-correlation-v1",
+    "confidence": 0.95,
+    "interval_scale": 6.402811601502082,
+    "window_interval_scale": 1.0403951796632551,
+    "initial_residual_std_wh": 0.006359740134222574,
+    "validation_flights": 7,
+    "calibration_points": 1471,
+    "calibration_flights": 3,
+    "selection_flights": [
+      10118,
+      10187,
+      10205,
+      10246
+    ],
+    "heldout_calibration_flights": [
+      10182,
+      10209,
+      10215
+    ],
+    "selection_calibration_overlap": false,
+    "test_set_used_for_selection_or_calibration": false,
+    "method": "heldout_flight_maximum_post_feedback_residual_ratio",
+    "coverage_limit": "有限校准flight且存在分布变化；名义95%不构成理论覆盖保证",
+    "best_forgetting_factor": 0.98,
+    "best_initial_covariance": 4.0
+  }
+}

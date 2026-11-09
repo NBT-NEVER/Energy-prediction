@@ -1,0 +1,9 @@
+route,flight,rows,planned_active_rows,planned_flight_rows,planned_switch_count,planned_constraint_passed
+H,224,884,659,638,2,True
+R1,16,629,551,519,4,True
+R2,5,1085,769,745,2,True
+R3,6,1023,809,794,3,True
+R4,7,899,828,828,2,True
+R5,3,901,680,651,3,True
+R6,269,1008,664,637,4,True
+R7,278,932,609,609,2,True

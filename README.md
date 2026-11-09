@@ -28,6 +28,7 @@
 | 2.0 | 引入时间卷积网络、RLS 在线校正、预测区间和自定义工况 | 因果 TCN 输出功率，RLS 逐采样点校正 |
 | 2.1 | 规范模型选择流程 | 先选择 TCN 时间窗，再固定 TCN 预测搜索 RLS 参数 |
 | 3.2 | 引入固定时间网格、时间感知 TCN 和每秒能量监督 | TCN 联合优化逐点功率与秒级能量，RLS 按状态和窗口在线更新，并增加能量窗变量分析 |
+| [4.1](4.1/README.md) | DJI与AMOVFLY四架无人机合并数据、四模型独立训练 | uav_type=1/2/3/4仅路由；9维基础+5维SMA输入；RLS同步更新点预测和整段任务能耗区间 |
 | [TCN-comparison](TCN-comparison/README.md) | SMA与隐藏激活的A-E五组对照 | 独立TCN离线实验，以及冻结TCN后的RLS搜索与预测区间评价 |
 
 1.0、2.0、2.1 和 3.2 是并列实验版本。3.2 不覆盖 2.0 的代码或结果；2.0 目录同时保留 2.0 原始说明和 2.1 阶段新增说明。
@@ -59,6 +60,10 @@ TCN 版本将历史输入组成因果时间窗，网络只接收当前及历史�
 
 ## 5. 实验结果索引
 
+4.1已更新为四机型流程：无人机1=DJI Matrice 100，2/3/4=AMOVFLY Y/R/G。四机数据共用all/train/val/test表，训练前按机型筛选，机型编码不进入14维模型输入。每架无人机单独训练TCN、选择RLS参数并校准区间，分别展示TCN和在线矫正结果。稳定入口见[4.1说明](4.1/README.md)，更新原理见[整任务在线区间](4.1/online_interval_method.md)，实测结果见[四机输出报告](4.1/out/4.1-four-uav/outreadme.md)。
+
+4.1旧单机加工表、权重和运行产物已清理。当前四个独立模型各执行8个TCN窗口×4个SMA窗口、32组各20轮，再正式训练80轮。每机生成完整SVG、9个GIF和8个交互路线HTML；[当前输出报告](4.1/out/4.1-four-uav/outreadme.md)集中分析四机对比并链接各机详细报告。相对上一版的所有[结构、搜索及训练设置差异](4.1/comparison_previous.md)单独记录。
+
 3.2 的当前权重、最优 TCN 窗口、最优 RLS 参数和测试指标以最新完整运行生成的 `3.2/out/model/`、`3.2/out/rls/` 结构化文件为准。静态图统一输出 SVG，每条代表航线另提供可用鼠标旋转的 3D 轨迹 HTML 和高清 GIF。稳定运行说明见 `3.2/README.md`，当前算法与结果报告见 `3.2/out/outreadme.md`。
 
 1.0、2.0、2.1、3.2 的完整结果展示、结果分析、变量解释、公式和图表路径均不在本页重复展开。3.2 将稳定项目说明、追加式改进日志和当次输出报告分别放在 `README.md`、`improve.md` 和 `out/outreadme.md`，避免历史结果与当前结果互相覆盖。
@@ -69,6 +74,8 @@ DJI五组对照见 [TCN-comparison实验总览](TCN-comparison/README.md)：D组
 AMOVFLY数据分析入口见 [数据统计与可视化](TCN-comparison/AMOVFLY/README.md)；预测实验入口见 [TCN-AMOVFLY](TCN-comparison/TCN-AMOVFLY/README.md) 与 [TCN+RLS-AMOVFLY](TCN-comparison/TCN+RLS-AMOVFLY/README.md)。加工256个裁剪航段，当前TCN使用指定10维状态输入，扩展组增加位置、风速和风向的5维SMA。其RLS权重仍对应旧特征契约，需重新训练后再评价。
 
 ## 6. 运行方式
+
+4.1四机完整流程在仓库根目录运行 `python 4.1/main.py all --device cuda --force-prepare`；单机重跑加 `--uav 1/2/3/4`。合并数据位于D盘 `data/dji_matrice_100_data/4.1-four-uav/processed/`，四个模型位于D盘 `model/4.1-four-uav/uav1` 至 `uav4`。仅更新报告可运行 `python 4.1/main.py report`。
 
 在对应版本目录执行：
 
@@ -99,6 +106,12 @@ Energy-prediction/
 │   ├── README.md
 │   ├── improve.md
 │   └── out/outreadme.md
+├── 4.1/
+│   ├── README.md
+│   ├── online_interval_method.md
+│   ├── comparison_previous.md
+│   ├── improve.md
+│   └── out/4.1-four-uav/outreadme.md
 ├── TCN-comparison/
 │   ├── README.md
 │   ├── AMOVFLY/              # AMOVFLY数据统计与质量诊断

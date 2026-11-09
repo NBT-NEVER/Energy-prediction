@@ -1,0 +1,28 @@
+{
+  "version": "4.1",
+  "interval_formula_version": "residual-drift-correlation-v1",
+  "confidence": 0.95,
+  "interval_scale": 6.402811601502082,
+  "window_interval_scale": 1.0403951796632551,
+  "initial_residual_std_wh": 0.006359740134222574,
+  "validation_flights": 7,
+  "calibration_points": 1471,
+  "calibration_flights": 3,
+  "selection_flights": [
+    10118,
+    10187,
+    10205,
+    10246
+  ],
+  "heldout_calibration_flights": [
+    10182,
+    10209,
+    10215
+  ],
+  "selection_calibration_overlap": false,
+  "test_set_used_for_selection_or_calibration": false,
+  "method": "heldout_flight_maximum_post_feedback_residual_ratio",
+  "coverage_limit": "有限校准flight且存在分布变化；名义95%不构成理论覆盖保证",
+  "best_forgetting_factor": 0.98,
+  "best_initial_covariance": 4.0
+}

@@ -19,7 +19,7 @@ from torch import nn
 from torch.utils.data import DataLoader, TensorDataset
 
 from config import ExperimentConfig
-from data_utils import BASE_FEATURE_COLUMNS, FEATURE_COLUMNS, ensure_model_features, save_json
+from data_utils import MODEL_BASE_FEATURE_COLUMNS, FEATURE_COLUMNS, ensure_model_features, save_json
 from model import build_model
 from terminal_logger import log_result
 
@@ -72,7 +72,12 @@ def load_tables(cfg: ExperimentConfig) -> tuple[pd.DataFrame, pd.DataFrame, pd.D
     调用位置: train_tcn、evaluate.py。
     """
 
-    return tuple(pd.read_csv(path) for path in (cfg.train_csv, cfg.val_csv, cfg.test_csv))
+    tables = tuple(pd.read_csv(path, encoding="utf-8", low_memory=False) for path in (cfg.train_csv, cfg.val_csv, cfg.test_csv))
+    if cfg.uav_id is not None:
+        tables = tuple(table.loc[table.uav_type.eq(cfg.uav_id)].reset_index(drop=True) for table in tables)
+        if any(table.empty for table in tables):
+            raise ValueError(f"无人机{cfg.uav_id}的train/val/test不能为空")
+    return tables
 
 
 def fit_scaler(train: pd.DataFrame, cfg: ExperimentConfig, sma_window_steps: int | None = None) -> dict:
@@ -96,7 +101,8 @@ def fit_scaler(train: pd.DataFrame, cfg: ExperimentConfig, sma_window_steps: int
               "y_mean": y_mean, "y_std": y_std, "target_column": TARGET_COLUMN,
               "resample_seconds": cfg.resample_seconds,
               "version": "4.1", "task_before_only": True,
-              "input_dimension": len(FEATURE_COLUMNS), "base_feature_columns": BASE_FEATURE_COLUMNS,
+              "input_dimension": len(FEATURE_COLUMNS), "base_feature_columns": MODEL_BASE_FEATURE_COLUMNS,
+              "uav_id": cfg.uav_id,
               "sma_feature_columns": [f"{name}_sma" for name in ("position_x_m", "position_y_m", "position_z_m", "wind_speed", "wind_angle")],
               "sma_window_steps": sma_window_steps,
               "sma_window_seconds": sma_window_steps * cfg.resample_seconds}
@@ -139,15 +145,14 @@ def build_sequences(frame: pd.DataFrame, scaler: dict, window_steps: int,
         target = (group[target_column].to_numpy(np.float32) if require_target
                   else np.zeros(len(group), dtype=np.float32))
         rows = group.index.to_numpy()
-        for position in range(len(group)):
-            start = max(0, position - window_steps + 1)
-            window = values[start:position + 1]
-            if len(window) < window_steps:
-                window = np.vstack([np.repeat(window[:1], window_steps - len(window), axis=0), window])
-            sequences.append(window)
-            targets.append((target[position] - scaler["y_mean"]) / scaler["y_std"])
-            indices.append(rows[position])
-    return np.asarray(sequences, dtype=np.float32), np.asarray(targets, dtype=np.float32), np.asarray(indices)
+        # 批量构造与逐行滑窗完全一致的因果序列，降低128组搜索的数据准备开销。
+        padded = np.vstack([np.repeat(values[:1], window_steps - 1, axis=0), values])
+        windows = np.lib.stride_tricks.sliding_window_view(padded, window_steps, axis=0)
+        sequences.append(windows.transpose(0, 2, 1))
+        targets.append((target - scaler["y_mean"]) / scaler["y_std"])
+        indices.append(rows)
+    return (np.ascontiguousarray(np.concatenate(sequences), dtype=np.float32),
+            np.concatenate(targets).astype(np.float32), np.concatenate(indices))
 
 
 def _run_epoch(model: nn.Module, loader: DataLoader, optimizer, device: torch.device) -> float:
@@ -202,6 +207,11 @@ def predict_frame(frame: pd.DataFrame, cfg: ExperimentConfig, checkpoint_path: P
     scaler = load_scaler(cfg)
     path = checkpoint_path or cfg.final_model_file
     checkpoint = torch.load(path, map_location="cpu", weights_only=False)
+    if cfg.uav_id is not None:
+        if checkpoint.get("uav_id") != cfg.uav_id or scaler.get("uav_id") != cfg.uav_id:
+            raise RuntimeError("机型与checkpoint/scaler不一致，请使用对应无人机模型")
+        if not frame["uav_type"].eq(cfg.uav_id).all():
+            raise ValueError("预测数据包含其他机型，禁止送入单机模型")
     if scaler.get("target_column") != TARGET_COLUMN or checkpoint.get("target_column") != TARGET_COLUMN:
         raise RuntimeError("当前scaler或模型权重不是以power_w为目标训练的，请重新执行4.1 GPU训练")
     if list(scaler.get("feature_columns", [])) != FEATURE_COLUMNS or list(checkpoint.get("feature_columns", [])) != FEATURE_COLUMNS:
@@ -414,6 +424,8 @@ def tune_tcn(cfg: ExperimentConfig) -> dict:
 
     seed_everything(cfg.random_seed)
     train, val, _ = load_tables(cfg)
+    if cfg.uav_id is not None:
+        val = val.loc[val.split_role.eq("selection")].reset_index(drop=True)
     train = train.sort_values(["flight", "time"], kind="stable").reset_index(drop=True)
     val = val.sort_values(["flight", "time"], kind="stable").reset_index(drop=True)
     rows, logs = [], []
@@ -450,6 +462,10 @@ def tune_tcn(cfg: ExperimentConfig) -> dict:
                              "window_seconds": float(seconds), "sma_window_seconds": float(sma_seconds),
                              "sma_window_steps": sma_steps})
             logs.extend(epoch_log)
+            # 每个组合完成即落盘，长时间搜索中可直接复核已完成的候选与轮次。
+            cfg.tcn_tuning_csv.parent.mkdir(parents=True, exist_ok=True)
+            pd.DataFrame(rows).sort_values("tcn_selection_score").to_csv(cfg.tcn_tuning_csv, index=False, encoding="utf-8")
+            pd.DataFrame(logs).to_csv(cfg.training_log_csv, index=False, encoding="utf-8")
     result = pd.DataFrame(rows).sort_values("tcn_selection_score").reset_index(drop=True)
     cfg.tcn_tuning_csv.parent.mkdir(parents=True, exist_ok=True)
     result.to_csv(cfg.tcn_tuning_csv, index=False, encoding="utf-8")
@@ -471,6 +487,9 @@ def train_tcn(cfg: ExperimentConfig) -> dict:
 
     seed_everything(cfg.random_seed)
     train, val, _ = load_tables(cfg)
+    calibration = val.loc[val.split_role.eq("calibration")].reset_index(drop=True) if cfg.uav_id is not None else None
+    if cfg.uav_id is not None:
+        val = val.loc[val.split_role.eq("selection")].reset_index(drop=True)
     train = train.sort_values(["flight", "time"], kind="stable").reset_index(drop=True)
     val = val.sort_values(["flight", "time"], kind="stable").reset_index(drop=True)
     scaler = _training_scaler(train, cfg)
@@ -493,6 +512,7 @@ def train_tcn(cfg: ExperimentConfig) -> dict:
     val_seq, val_y, _ = build_sequences(val, scaler, steps)
     checkpoint, logs = _train_one(train_seq, train_y, val_seq, val_y, cfg, steps, cfg.epochs, sma_steps)
     checkpoint["feature_columns"] = FEATURE_COLUMNS
+    checkpoint["uav_id"] = cfg.uav_id
     checkpoint["target_column"] = TARGET_COLUMN
     checkpoint["resample_seconds"] = cfg.resample_seconds
     checkpoint["window_seconds"] = seconds
@@ -518,8 +538,10 @@ def train_tcn(cfg: ExperimentConfig) -> dict:
     combined.to_csv(cfg.training_log_csv, index=False, encoding="utf-8")
     model = build_model(len(FEATURE_COLUMNS), cfg.tcn_channels, cfg.tcn_kernel_size, cfg.tcn_dropout)
     model.load_state_dict(checkpoint["state_dict"])
-    val_predicted = _predict_array(model, val_seq, scaler, cfg)
-    uncertainty = _fit_uncertainty_model(val, val[TARGET_COLUMN].to_numpy(float) - val_predicted, cfg)
+    uncertainty_frame = calibration if calibration is not None else val
+    uncertainty_seq, _, _ = build_sequences(uncertainty_frame, scaler, steps)
+    val_predicted = _predict_array(model, uncertainty_seq, scaler, cfg)
+    uncertainty = _fit_uncertainty_model(uncertainty_frame, uncertainty_frame[TARGET_COLUMN].to_numpy(float) - val_predicted, cfg)
     save_json(cfg.uncertainty_json, uncertainty)
     return {"window_seconds": seconds, "window_steps": steps, "sma_window_seconds": sma_seconds,
             "sma_window_steps": sma_steps, "epochs_run": len(logs),
@@ -533,6 +555,9 @@ def tune_rls(cfg: ExperimentConfig) -> dict:
     调用位置: main.py。
     """
 
+    if cfg.uav_id is not None:
+        from multi_uav import calibrate_uav_rls
+        return calibrate_uav_rls(cfg)
     from evaluate import _simulate, evaluate_rls_parameters
 
     train, val, _ = load_tables(cfg)

@@ -1,0 +1,9 @@
+{
+  "version": "4.1",
+  "parameter_trace_file": "I:\\STUDY\\python\\project\\Energy-prediction\\4.1\\out\\4.1-four-uav\\uav1\\rls\\rls_parameter_trace_4.1.csv",
+  "correction_trace_file": "I:\\STUDY\\python\\project\\Energy-prediction\\4.1\\out\\4.1-four-uav\\uav1\\rls\\rls_future_correction_trace_4.1.csv",
+  "parameter_rows": 9726,
+  "correction_rows": 9813,
+  "interval_update_count": 9726,
+  "trajectory_definition": "每个完整1秒窗口先使用任务前TCN基线预测，窗口结束拿到实际能耗后更新，再重算该窗口之后的全部剩余路线"
+}

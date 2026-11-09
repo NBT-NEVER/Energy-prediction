@@ -1,0 +1,128 @@
+{
+  "status": "completed",
+  "date": "2026-11-09T19:08:09+08:00",
+  "scope": "仅删除被四机流程替代的4.1旧产物，保留原始源、当前四机产物和其他版本",
+  "targets": [
+    {
+      "path": "I:\\STUDY\\python\\project\\Energy-prediction\\4.1\\model",
+      "kind": "directory",
+      "files": 3,
+      "bytes": 113319
+    },
+    {
+      "path": "I:\\STUDY\\python\\project\\Energy-prediction\\4.1\\out\\4.1-planned-sma",
+      "kind": "directory",
+      "files": 109,
+      "bytes": 397824365
+    },
+    {
+      "path": "I:\\STUDY\\python\\project\\Energy-prediction\\4.1\\out\\figures",
+      "kind": "directory",
+      "files": 27,
+      "bytes": 7063521
+    },
+    {
+      "path": "I:\\STUDY\\python\\project\\Energy-prediction\\4.1\\out\\logs",
+      "kind": "directory",
+      "files": 1,
+      "bytes": 90066
+    },
+    {
+      "path": "I:\\STUDY\\python\\project\\Energy-prediction\\4.1\\out\\model",
+      "kind": "directory",
+      "files": 18,
+      "bytes": 11383820
+    },
+    {
+      "path": "I:\\STUDY\\python\\project\\Energy-prediction\\4.1\\out\\predictions",
+      "kind": "directory",
+      "files": 2,
+      "bytes": 153353659
+    },
+    {
+      "path": "I:\\STUDY\\python\\project\\Energy-prediction\\4.1\\out\\rls",
+      "kind": "directory",
+      "files": 12,
+      "bytes": 12666960
+    },
+    {
+      "path": "I:\\STUDY\\python\\project\\Energy-prediction\\4.1\\out\\routes",
+      "kind": "directory",
+      "files": 42,
+      "bytes": 211249708
+    },
+    {
+      "path": "I:\\STUDY\\python\\project\\Energy-prediction\\4.1\\out\\tasks",
+      "kind": "directory",
+      "files": 5,
+      "bytes": 143197
+    },
+    {
+      "path": "I:\\STUDY\\python\\project\\Energy-prediction\\4.1\\out\\outreadme.md",
+      "kind": "file",
+      "files": 1,
+      "bytes": 37843
+    },
+    {
+      "path": "I:\\STUDY\\python\\project\\Energy-prediction\\4.1\\out\\visualization_summary_4.1.json",
+      "kind": "file",
+      "files": 1,
+      "bytes": 18454
+    },
+    {
+      "path": "D:\\Python-files\\Energy-prediction\\data\\dji_matrice_100_data\\4.1",
+      "kind": "directory",
+      "files": 8,
+      "bytes": 193550071
+    },
+    {
+      "path": "D:\\Python-files\\Energy-prediction\\data\\dji_matrice_100_data\\4.1-planned-sma",
+      "kind": "directory",
+      "files": 8,
+      "bytes": 229775145
+    },
+    {
+      "path": "D:\\Python-files\\Energy-prediction\\model\\4.1-planned-sma",
+      "kind": "directory",
+      "files": 3,
+      "bytes": 119408
+    }
+  ],
+  "total_files": 240,
+  "total_bytes": 1217389536,
+  "protected_sha256": {
+    "I:\\STUDY\\python\\project\\Energy-prediction\\4.1\\out\\4.1-four-uav\\figures\\four_uav_comparison.svg": "c40ac42eb1d9b80c3794b146338e99c2d88e9b9a39cad16f99d2d23b36ba1bcb",
+    "I:\\STUDY\\python\\project\\Energy-prediction\\4.1\\out\\4.1-four-uav\\uav1\\figures\\flight_1_online_interval.svg": "842e8944929cb7b65b2065a5918d62801431057a1c6439902d9a6b5694b06ded",
+    "I:\\STUDY\\python\\project\\Energy-prediction\\4.1\\out\\4.1-four-uav\\uav1\\figures\\flight_5_online_interval.svg": "1e14a266cd656b4e255b01495a11f11326512898dff8e12636a7bd110d2523cb",
+    "I:\\STUDY\\python\\project\\Energy-prediction\\4.1\\out\\4.1-four-uav\\uav1\\figures\\task_energy.svg": "eb39047a6edf6e302c4452cc2ae8ced19ae18cf671a5218a48717b91023696be",
+    "I:\\STUDY\\python\\project\\Energy-prediction\\4.1\\out\\4.1-four-uav\\uav1\\figures\\training.svg": "f2a8477ac8795048179125a9b30266248f2ca8ec5f35c1c37ccb61a729cfdfc3",
+    "I:\\STUDY\\python\\project\\Energy-prediction\\4.1\\out\\4.1-four-uav\\uav2\\figures\\flight_10015_online_interval.svg": "b07c9cbccbe2f332d1747625345e5db55e2455163a955443fe114745eb96e371",
+    "I:\\STUDY\\python\\project\\Energy-prediction\\4.1\\out\\4.1-four-uav\\uav2\\figures\\flight_10018_online_interval.svg": "156ea29ea5992d493cdcc63131d162209526732f8052968e82de369ffae906d7",
+    "I:\\STUDY\\python\\project\\Energy-prediction\\4.1\\out\\4.1-four-uav\\uav2\\figures\\task_energy.svg": "32700cf8002be70a4fce9527722c09de788f97c4a15fceed42349c9e8f98efc5",
+    "I:\\STUDY\\python\\project\\Energy-prediction\\4.1\\out\\4.1-four-uav\\uav2\\figures\\training.svg": "1891dfc2bfdf7f856419404c3406108155a4a1e2f8b4b27448ce740341402301",
+    "I:\\STUDY\\python\\project\\Energy-prediction\\4.1\\out\\4.1-four-uav\\uav3\\figures\\flight_10116_online_interval.svg": "827ee8d3bb6f5e4ab05562bdff706647f2c286bdc136eecfbc6d95940f4b5006",
+    "I:\\STUDY\\python\\project\\Energy-prediction\\4.1\\out\\4.1-four-uav\\uav3\\figures\\flight_10121_online_interval.svg": "f478049d48d5d616bf835c2860fc8f5c5e51d3f56989d25ef9ae083a3f2326a7",
+    "I:\\STUDY\\python\\project\\Energy-prediction\\4.1\\out\\4.1-four-uav\\uav3\\figures\\task_energy.svg": "fb29885dc4deb298a8aca94599d6c14497af0bf6edfc687f6b066ce9dcc86e8e",
+    "I:\\STUDY\\python\\project\\Energy-prediction\\4.1\\out\\4.1-four-uav\\uav3\\figures\\training.svg": "ea84bbd8596df4c645cabbdab69fdb28a0da5345d99934ecdae98853516b06ee",
+    "I:\\STUDY\\python\\project\\Energy-prediction\\4.1\\out\\4.1-four-uav\\uav4\\figures\\flight_10041_online_interval.svg": "7c36386a633d0bbd1db57130e4cc2535c50b2a8c2550e0407d27bd21f46618b7",
+    "I:\\STUDY\\python\\project\\Energy-prediction\\4.1\\out\\4.1-four-uav\\uav4\\figures\\flight_10049_online_interval.svg": "2e98f3b0c573747caece7dca1c4d30e42c389dbb9360c3ebf05d6abe8a0116c9",
+    "I:\\STUDY\\python\\project\\Energy-prediction\\4.1\\out\\4.1-four-uav\\uav4\\figures\\task_energy.svg": "18dc343287cc950f841dacfe26036485fe97f2111f7d619220fbd90b11451e64",
+    "I:\\STUDY\\python\\project\\Energy-prediction\\4.1\\out\\4.1-four-uav\\uav4\\figures\\training.svg": "9f07d395e24eac739e107ed17e41264a3ad7be57e224d669ed85a9fa21d62b12",
+    "D:\\Python-files\\Energy-prediction\\model\\4.1-four-uav\\uav1\\best_planning_tcn_4.1.pt": "820b7798a34d291e7c63088771b2c397f55e5a4deca6e44bcea1e40b32a86b09",
+    "D:\\Python-files\\Energy-prediction\\model\\4.1-four-uav\\uav1\\final_planning_tcn_4.1.pt": "c4001bc343a3d4828c5d630864bf103a8468722c97e59341bfe38d50c625ebef",
+    "D:\\Python-files\\Energy-prediction\\model\\4.1-four-uav\\uav2\\best_planning_tcn_4.1.pt": "3de9fdd7b25a7c94404f1e905897fa2968b782cc66f67b68b142e02febcaa506",
+    "D:\\Python-files\\Energy-prediction\\model\\4.1-four-uav\\uav2\\final_planning_tcn_4.1.pt": "7be9c477dcf40752f327f823f50f9beb35cbde075ff40c6e70ea985ca369baf9",
+    "D:\\Python-files\\Energy-prediction\\model\\4.1-four-uav\\uav3\\best_planning_tcn_4.1.pt": "90349915f26e3c0aef42a699b9b198067cd604bc10aa56c1693ac8377e3ed3b8",
+    "D:\\Python-files\\Energy-prediction\\model\\4.1-four-uav\\uav3\\final_planning_tcn_4.1.pt": "b52ca45c4c3935cf6cb80a6d67c216067aac96187ff3de32a20d3a52edef54ef",
+    "D:\\Python-files\\Energy-prediction\\model\\4.1-four-uav\\uav4\\best_planning_tcn_4.1.pt": "4b2c8fb38e2f176a27c078a9630c9c4392ea26e84ca2a560645c97fd7ffc3ca2",
+    "D:\\Python-files\\Energy-prediction\\model\\4.1-four-uav\\uav4\\final_planning_tcn_4.1.pt": "bc38b09b5cee0e7f03123837d2f33d3d08f8394578fe3752c033843296ffea87",
+    "D:\\Python-files\\Energy-prediction\\data\\dji_matrice_100_data\\4.1-four-uav\\processed\\all_4.1.csv": "e597a61f4fca05283fa0f88fe2812a75b13d62e987293f35516f701dc755f767",
+    "D:\\Python-files\\Energy-prediction\\data\\dji_matrice_100_data\\4.1-four-uav\\processed\\train_4.1.csv": "4e43b0b0194568e3be3f84606b4f716251c118265e08b30db273a4f30fc0ff5a",
+    "D:\\Python-files\\Energy-prediction\\data\\dji_matrice_100_data\\4.1-four-uav\\processed\\val_4.1.csv": "9fcbee6c6486bad23873dd6c8974695476285687e064d547d701bb7d984cfccb",
+    "D:\\Python-files\\Energy-prediction\\data\\dji_matrice_100_data\\4.1-four-uav\\processed\\test_4.1.csv": "b346134458d2611980a7d801379a23c1e990546c38a72087d6b5e0c2b327a87e"
+  },
+  "evidence_preserved": "comparison_evidence_4.1.json",
+  "completed_at": "2026-11-09T19:14:57+08:00",
+  "protected_hash_verification": true,
+  "removed_targets": 14
+}

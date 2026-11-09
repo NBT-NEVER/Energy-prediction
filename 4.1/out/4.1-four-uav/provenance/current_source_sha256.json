@@ -1,0 +1,18 @@
+{
+  "scope": "report_generation_source_snapshot_not_training_time_attestation",
+  "sha256": {
+    "config.py": "95f8265cfb9d9a1236c2d2201549a8f7da749f1d3875078b1b9306950ea5e945",
+    "data_utils.py": "5e2f962c37b5d08be0dca832d3c3bdafe7783db5dd3b76dd441936dc8a25e81b",
+    "evaluate.py": "5db0d1203741f69eaa82df2a055e5de9197e037043cdcd5aedaf0410f5f7a23f",
+    "main.py": "aa1c0cc428abeec63f01b17f68ea310676ffdf2af05bd28b90dc8fb745dc0908",
+    "model.py": "7d805a038e47c280ce05002409bc52841e095bbfe4821be7a96cb03d1b6c9f77",
+    "multi_uav.py": "cd2dcb74c68f7ff50d22de14d1e099c6102b9c6f7c2ab9b5dd0dfa5ac7eb2611",
+    "prepare_data.py": "9dcecd561f0e6e60dc8f497d63ef461aa20b8fb23a734f89836a51cf8691c828",
+    "report.py": "fb2c8547a92df077695324d0287e5eca3c5f1dfc2aedaf32f93d1be1e06b9988",
+    "rich_outputs.py": "91cd015fd7a48b44fcc8322a176e02cb36cb9fa21794dac15974696608f8273b",
+    "task_api.py": "7eca6158cc1cbfbf24a25a8fa31949ecb62c73c56680a3d7f8b2f27d2d779de4",
+    "terminal_logger.py": "9511d7c2a3b9c631161e5c6ffbd1eb97550f997ace8493e35461f2dfd862823d",
+    "train.py": "e30c74a6049417178702fd65a514cce52f7329ee98ce3a1141982373849e93a9",
+    "visualize.py": "c9962ffa50cafdb6306636159bab20523647c7b1c6f12238472a1a59af022af1"
+  }
+}

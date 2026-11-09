@@ -1,0 +1,48 @@
+{
+  "version": "4.1",
+  "target_column": "power_w",
+  "base_residual_std_w": 58.102771824106384,
+  "confidence": 0.95,
+  "interval_method": "逐时刻条件残差方差合成；任务级标准差按方差平方和计算，不线性累加固定半径",
+  "condition_features": [
+    "wind_speed",
+    "wind_angle",
+    "payload_g",
+    "task_duration_s",
+    "time_s",
+    "planned"
+  ],
+  "feature_mean": [
+    4.411706740176662,
+    2.9838940923804333,
+    273.8020300574396,
+    190.2320363521682,
+    95.03715477220865,
+    1.5246675584231646
+  ],
+  "feature_std": [
+    3.459501451629284,
+    1.7172404436358586,
+    220.76927676341714,
+    38.685189163836085,
+    59.28960784319155,
+    0.8410319265204759
+  ],
+  "log_abs_error_coefficients": [
+    2.2328003987864156,
+    0.06508503931473487,
+    -0.11051760844853786,
+    -0.08959192992497375,
+    -0.2739749027778904,
+    0.10290059190952812,
+    1.9294600398458823
+  ],
+  "sigma_scale": 1.7244478596986375,
+  "sigma_floor_w": 5.810277182410639,
+  "calibration_rows": 12709,
+  "task_energy_interval_method": "按验证集完整flight总能耗残差进行有限样本共形校准",
+  "task_energy_radius_multiplier": 10.331883780298233,
+  "task_energy_calibration_flights": 14,
+  "task_energy_conformal_rank": 14,
+  "task_energy_calibration_coverage_percent": 100.0
+}

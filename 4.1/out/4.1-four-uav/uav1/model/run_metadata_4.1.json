@@ -1,0 +1,82 @@
+{
+  "uav_type": 1,
+  "name": "无人机1-DJI-Matrice-100",
+  "feature_columns": [
+    "time_s",
+    "task_duration_s",
+    "position_x_m",
+    "position_y_m",
+    "position_z_m",
+    "wind_speed",
+    "wind_angle",
+    "payload_g",
+    "planned",
+    "position_x_m_sma",
+    "position_y_m_sma",
+    "position_z_m_sma",
+    "wind_speed_sma",
+    "wind_angle_sma"
+  ],
+  "uav_type_enters_network": false,
+  "model_directory": "D:\\Python-files\\Energy-prediction\\model\\4.1-four-uav\\uav1",
+  "checkpoint_available": true,
+  "window_search": {
+    "combinations_completed": 32,
+    "expected_combinations": 32,
+    "epochs_per_candidate_min": 20,
+    "epochs_per_candidate_max": 20,
+    "best_tcn_seconds": 5.0,
+    "best_sma_seconds": 5.0,
+    "best_selection_score": 10.613472086269978,
+    "runner_up_gap": 0.1597663504536495
+  },
+  "epochs_completed": 80,
+  "best_epoch": 47,
+  "best_selection_loss": 0.0334665831178426,
+  "checkpoint_configuration": {
+    "best_val_loss": 0.033466583117842674,
+    "window_steps": 25,
+    "sma_window_steps": 25,
+    "channels": [
+      32,
+      32
+    ],
+    "kernel_size": 3,
+    "dropout": 0.05,
+    "feature_columns": [
+      "time_s",
+      "task_duration_s",
+      "position_x_m",
+      "position_y_m",
+      "position_z_m",
+      "wind_speed",
+      "wind_angle",
+      "payload_g",
+      "planned",
+      "position_x_m_sma",
+      "position_y_m_sma",
+      "position_z_m_sma",
+      "wind_speed_sma",
+      "wind_angle_sma"
+    ],
+    "uav_id": 1,
+    "target_column": "power_w",
+    "resample_seconds": 0.2,
+    "window_seconds": 5.0,
+    "sma_window_seconds": 5.0,
+    "device_used": "cuda"
+  },
+  "sha256": {
+    "best_planning_tcn_4.1.pt": "4a3be22444ec1cb52fc10d7e65781913a8f5bc65f1654ef38f30ee67814a5ba2",
+    "final_planning_tcn_4.1.pt": "1390f6d5cfd322298b240597c60312958a45211208cf17e69b67bce0650bb837",
+    "planning_scaler_4.1.json": "f0198b8e120314585d25adf50e97eeaf42032f5b80f98acc3659dcfb2b874920"
+  },
+  "rls": {
+    "best_forgetting_factor": 0.96,
+    "best_initial_covariance": 1.0,
+    "initial_residual_std_wh": 0.013907111965853737,
+    "interval_scale": 2.2745680539832045,
+    "window_interval_scale": 1.0492406454960241,
+    "calibration_flights": 14
+  }
+}

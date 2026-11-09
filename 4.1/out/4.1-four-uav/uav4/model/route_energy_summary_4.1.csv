@@ -1,0 +1,2 @@
+route,flights,rows,actual_energy_wh,predicted_energy_wh,tcn_predicted_energy_wh,predicted_energy_lower_wh,predicted_energy_upper_wh,energy_error_wh,energy_abs_error_wh,energy_wape_percent
+FAVS,14,39381,518.2795421470335,517.5021595920816,508.1510380473667,472.68502556983765,543.6170505248958,-0.7773825549518278,0.7773825549518278,0.14999290763656808

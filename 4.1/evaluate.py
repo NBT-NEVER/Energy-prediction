@@ -13,15 +13,9 @@ import numpy as np
 import pandas as pd
 
 from config import ExperimentConfig, ensure_directories
-from data_utils import (
-    UNSEEN_DURATION_HOLDOUT_S,
-    UNSEEN_PAYLOAD_HOLDOUT_G,
-    UNSEEN_ROUTE_HOLDOUTS,
-    UNSEEN_WIND_HOLDOUT_MPS,
-)
 from model import DynamicEnergyRLS
 from task_api import _conditional_residual_std, _task_energy_multiplier, _task_energy_radius
-from train import TARGET_COLUMN, UNCERTAINTY_FEATURES, predict_frame
+from train import TARGET_COLUMN, UNCERTAINTY_FEATURES, predict_frame, load_tables
 
 
 FLIGHT_PROFILE_COLUMNS = [
@@ -240,7 +234,7 @@ def _validate_interval_calibration(cfg: ExperimentConfig) -> dict:
 
 
 def _load_rls_interval_calibration(cfg: ExperimentConfig) -> tuple[float, float, float, dict]:
-    """功能: 读取只由验证flight交叉拟合得到的在线RLS区间倍率。
+    """功能: 读取由独立calibration flight冻结的在线RLS区间倍率。
     参数: cfg为实验配置对象。
     返回: 区间倍率和可写入正式评估的校准摘要。
     调用位置: evaluate_model。
@@ -251,8 +245,8 @@ def _load_rls_interval_calibration(cfg: ExperimentConfig) -> tuple[float, float,
         raise FileNotFoundError(f"缺少RLS在线区间校准文件，请先运行tune-rls: {path}")
     calibration = json.loads(path.read_text(encoding="utf-8"))
     required = {
-        "method", "confidence", "validation_flights", "cross_fit_folds",
-        "calibration_points", "conformal_rank", "interval_scale",
+        "method", "confidence", "validation_flights",
+        "calibration_points", "interval_scale",
         "window_interval_scale",
         "initial_residual_std_wh",
         "test_set_used_for_selection_or_calibration",
@@ -275,7 +269,7 @@ def _load_rls_interval_calibration(cfg: ExperimentConfig) -> tuple[float, float,
         "rls_interval_calibration_file": str(path),
         "rls_interval_calibration_method": str(calibration["method"]),
         "rls_interval_calibration_validation_flights": int(calibration["validation_flights"]),
-        "rls_interval_calibration_folds": int(calibration["cross_fit_folds"]),
+        "rls_interval_calibration_folds": int(calibration.get("cross_fit_folds", 0)),
         "rls_interval_calibration_points": int(calibration["calibration_points"]),
         "rls_interval_scale": interval_scale,
         "rls_window_interval_scale": window_interval_scale,
@@ -300,7 +294,7 @@ def _flight_input_profiles(frame: pd.DataFrame) -> pd.DataFrame:
         route=("route", "first"),
         mean_wind_speed_mps=("wind_speed_mps", "mean"),
         mean_wind_speed=("wind_speed", "mean"),
-        mean_wind_angle=("wind_angle", "mean"),
+        mean_wind_angle=("wind_angle", lambda values: np.arctan2(np.sin(values).mean(), np.cos(values).mean())),
         payload_g=("payload_g", "first"),
         task_duration_s=("task_duration_s", "first"),
     ).reset_index()
@@ -398,38 +392,44 @@ def _save_stratified_evaluation(cfg: ExperimentConfig, train_profiles: pd.DataFr
             **_flight_group_metrics(selected),
         })
 
-    test_route_unseen = test_profiles["route"].isin(UNSEEN_ROUTE_HOLDOUTS)
-    train_route_unseen = train_profiles["route"].isin(UNSEEN_ROUTE_HOLDOUTS)
-    test_wind_unseen = test_profiles["mean_wind_speed_mps"].ge(UNSEEN_WIND_HOLDOUT_MPS)
-    train_wind_unseen = train_profiles["mean_wind_speed_mps"].ge(UNSEEN_WIND_HOLDOUT_MPS)
-    test_payload_unseen = test_profiles["payload_g"].ge(UNSEEN_PAYLOAD_HOLDOUT_G)
-    train_payload_unseen = train_profiles["payload_g"].ge(UNSEEN_PAYLOAD_HOLDOUT_G)
-    test_duration_unseen = test_profiles["task_duration_s"].gt(UNSEEN_DURATION_HOLDOUT_S)
-    train_duration_unseen = train_profiles["task_duration_s"].gt(UNSEEN_DURATION_HOLDOUT_S)
+    # 以本机训练输入的真实支持范围判断外推，不能套用DJI阈值到AMOV。
+    known_routes = set(train_profiles["route"])
+    test_route_unseen = ~test_profiles["route"].isin(known_routes)
+    train_route_unseen = ~train_profiles["route"].isin(known_routes)
+
+    def outside_training_range(column):
+        lower, upper = train_profiles[column].min(), train_profiles[column].max()
+        return (~test_profiles[column].between(lower, upper),
+                ~train_profiles[column].between(lower, upper),
+                f"{column} outside training range [{lower:.8g}, {upper:.8g}]")
+
+    test_wind_unseen, train_wind_unseen, wind_rule = outside_training_range("mean_wind_speed_mps")
+    test_payload_unseen, train_payload_unseen, payload_rule = outside_training_range("payload_g")
+    test_duration_unseen, train_duration_unseen, duration_rule = outside_training_range("task_duration_s")
     binary_specs = [
         (
             "route_holdout",
             test_route_unseen,
             train_route_unseen,
-            f"route in {sorted(UNSEEN_ROUTE_HOLDOUTS)}",
+            f"route not in training routes {sorted(known_routes)}",
         ),
         (
             "mean_wind_holdout",
             test_wind_unseen,
             train_wind_unseen,
-            f"mean_wind_speed_mps >= {UNSEEN_WIND_HOLDOUT_MPS:g}",
+            wind_rule,
         ),
         (
             "payload_holdout",
             test_payload_unseen,
             train_payload_unseen,
-            f"payload_g >= {UNSEEN_PAYLOAD_HOLDOUT_G:g}",
+            payload_rule,
         ),
         (
             "duration_holdout",
             test_duration_unseen,
             train_duration_unseen,
-            f"task_duration_s > {UNSEEN_DURATION_HOLDOUT_S:g}",
+            duration_rule,
         ),
         (
             "any_holdout",
@@ -545,9 +545,13 @@ def _simulate(frame: pd.DataFrame, baseline_power: np.ndarray, factor: float, co
             initial_base = float(local_base_energy.sum())
             initial_auxiliary = float(local_auxiliary_energy.sum())
             initial_windows = len(indices) / steps
-            initial_lower, initial_upper, initial_one_window_width = _conditional_task_before_interval(
-                group, initial_base, initial_windows, cfg,
-            )
+            if cfg.dataset_mode == "four_uav":
+                initial_lower, initial_upper = rls.interval(initial_base, cfg.default_confidence, initial_windows)
+                initial_one_window_width = _equivalent_one_window_width(rls, initial_base, initial_windows, cfg.default_confidence)
+            else:
+                initial_lower, initial_upper, initial_one_window_width = _conditional_task_before_interval(
+                    group, initial_base, initial_windows, cfg,
+                )
             initial_prediction = initial_base + initial_auxiliary
             initial_state = rls.state()
             correction_trace.append({
@@ -584,7 +588,7 @@ def _simulate(frame: pd.DataFrame, baseline_power: np.ndarray, factor: float, co
             baseline_total_window = baseline_base_window + baseline_auxiliary_window
             actual_window = float(local_actual_energy[positions].sum())
             corrected_base_window = rls.predict_energy(baseline_base_window, window_fraction)
-            if window_number == 0:
+            if window_number == 0 and cfg.dataset_mode != "four_uav":
                 lower_base_window, upper_base_window, _ = _conditional_task_before_interval(
                     group.iloc[positions], baseline_base_window, window_fraction, cfg,
                 )
@@ -1095,33 +1099,21 @@ def _save_trace_outputs(cfg: ExperimentConfig, parameter_trace: list[dict],
     }
     cfg.rls_parameter_summary_json.write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
     if len(correction):
-        ranked_representatives: list[tuple[float, float, object]] = []
-        for flight_id, group in correction.groupby("flight", sort=False):
-            ordered = group.sort_values("observed_window_count", kind="stable")
-            if len(ordered) < 21:
-                continue
-            positions = np.unique(np.linspace(0, len(ordered) - 1, 7, dtype=int))
-            stage_error = ordered.iloc[positions]["absolute_error_wh"].to_numpy(float)
-            if float(stage_error[0]) < 0.7:
-                continue
-            decreasing_fraction = float(np.mean(np.diff(stage_error) <= 0.0))
-            if decreasing_fraction < 2.0 / 3.0:
-                continue
-            maximum_width = float(ordered["interval_width_wh"].max())
-            ranked_representatives.append((maximum_width, -decreasing_fraction, flight_id))
-        representative = (min(ranked_representatives)[2] if ranked_representatives
-                          else correction.groupby("flight", sort=False).size().idxmax())
+        counts = correction.groupby("flight", sort=True).size().rename("rows").reset_index()
+        counts["distance"] = (counts.rows-counts.rows.median()).abs()
+        representative = counts.sort_values(["distance", "flight"], kind="stable").iloc[0].flight
         representative_trace = correction[correction["flight"] == representative].sort_values("observed_window_count")
         correction_summary = {
             "version": "4.1", "rows": int(len(correction)),
             "representative_flight": str(representative),
+            "representative_selection": "nearest median task length; tie by flight id; no error-based selection",
             "confidence_level": cfg.default_confidence,
             "mean_final_absolute_error_wh": float(correction["absolute_error_wh"].mean()),
             "first_interval_width_wh": float(representative_trace.iloc[0]["interval_width_wh"]),
             "last_interval_width_wh": float(representative_trace.iloc[-1]["interval_width_wh"]),
             "last_remaining_energy_wh": float(representative_trace.iloc[-1]["corrected_remaining_energy_wh"]),
             "description": "实际窗口能耗逐步进入后，未来TCN基线总能耗按RLS偏置和缩放参数修正；剩余窗口为0时区间归零",
-            "interval_scaling_definition": "仅对至少完成一次更新且剩余窗口数大于1的轨迹点，在同一RLS状态下用剩余窗口平均基线能耗计算等效单窗口宽度；若实际剩余区间相对线性参考的平均误差不超过5%且小于平方根参考误差，则判为机械线性膨胀",
+            "interval_scaling_definition": "线性/平方根参考仅作宽度形态诊断；相关和持续偏差项本身可产生近似线性宽度，不据此单独判为实现错误",
             **interval_metrics,
         }
     else:
@@ -1141,9 +1133,7 @@ def evaluate_model(cfg: ExperimentConfig) -> dict:
     interval_calibration_metrics = _validate_interval_calibration(cfg)
     (rls_interval_scale, rls_window_interval_scale, rls_initial_residual_std_wh,
      rls_interval_calibration_metrics) = _load_rls_interval_calibration(cfg)
-    train = _ordered(pd.read_csv(cfg.train_csv))
-    validation = _ordered(pd.read_csv(cfg.val_csv))
-    test = _ordered(pd.read_csv(cfg.test_csv))
+    train, validation, test = map(_ordered, load_tables(cfg))
     train_profiles = _flight_input_profiles(train)
     test_profiles = _flight_input_profiles(test)
     baseline = predict_frame(test, cfg)
@@ -1162,6 +1152,9 @@ def evaluate_model(cfg: ExperimentConfig) -> dict:
                                initial_residual_std_wh=rls_initial_residual_std_wh,
                                window_interval_scale=rls_window_interval_scale)
     assert predictions is not None
+    if cfg.dataset_mode == "four_uav":
+        for axis, column in (("east", "position_x_m"), ("north", "position_y_m"), ("up", "position_z_m")):
+            predictions[f"planned_position_{axis}_m"] = predictions[column]
     predictions.to_csv(cfg.predictions_csv, index=False, encoding="utf-8")
     _, all_predictions = _simulate(
         all_frame, all_baseline, factor, covariance, cfg, keep_rows=True,
@@ -1170,6 +1163,9 @@ def evaluate_model(cfg: ExperimentConfig) -> dict:
         window_interval_scale=rls_window_interval_scale,
     )
     assert all_predictions is not None
+    if cfg.dataset_mode == "four_uav":
+        for axis, column in (("east", "position_x_m"), ("north", "position_y_m"), ("up", "position_z_m")):
+            all_predictions[f"planned_position_{axis}_m"] = all_predictions[column]
     all_predictions.to_csv(cfg.all_predictions_csv, index=False, encoding="utf-8")
     flight = predictions.groupby("flight", sort=True).agg(
         route=("route", "first"), actual_energy_wh=("actual_energy_wh", "sum"),

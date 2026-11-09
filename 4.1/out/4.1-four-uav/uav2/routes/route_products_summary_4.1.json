@@ -1,0 +1,230 @@
+{
+  "version": "4.1",
+  "prediction_source": "I:\\STUDY\\python\\project\\Energy-prediction\\4.1\\out\\4.1-four-uav\\uav2\\predictions\\all_route_predictions_4.1.csv",
+  "excluded_ground_routes": [
+    "A1",
+    "A2",
+    "A3"
+  ],
+  "representative_flights": {
+    "FAFS": "10008",
+    "FAVS": "10149",
+    "Random": "10192",
+    "VAFS": "10222",
+    "FAFS_flight_10007": "10007",
+    "FAFS_flight_10020": "10020",
+    "FAVS_flight_10166": "10166",
+    "FAVS_flight_10162": "10162"
+  },
+  "comparison_figure": "I:\\STUDY\\python\\project\\Energy-prediction\\4.1\\out\\4.1-four-uav\\uav2\\routes\\all_routes_trajectory_energy.svg",
+  "routes": {
+    "FAFS": {
+      "version": "4.1",
+      "route": "FAFS",
+      "source_scene": "FAFS",
+      "split": "train",
+      "flight": 10008,
+      "rows": 2775,
+      "duration_seconds": 554.8000000000001,
+      "coordinate_definition": {
+        "trajectory_x_m": "任务起点局部ENU坐标系东向为正，单位m",
+        "trajectory_y_m": "任务起点局部ENU坐标系北向为正，单位m",
+        "trajectory_z_m": "相对任务起点高度，单位m"
+      },
+      "wind_speed_mps_mean": 3.986390747071915,
+      "wind_direction_deg_circular_mean": 348.74123180257794,
+      "actual_energy_wh": 35.16853012734617,
+      "tcn_energy_wh": 35.047074034372834,
+      "rls_energy_wh": 35.17187733240211,
+      "products": [
+        "I:\\STUDY\\python\\project\\Energy-prediction\\4.1\\out\\4.1-four-uav\\uav2\\routes\\route_FAFS\\flight_10008\\flight_10008_planning_aligned.csv",
+        "I:\\STUDY\\python\\project\\Energy-prediction\\4.1\\out\\4.1-four-uav\\uav2\\routes\\route_FAFS\\flight_10008\\flight_10008_power_energy.svg",
+        "I:\\STUDY\\python\\project\\Energy-prediction\\4.1\\out\\4.1-four-uav\\uav2\\routes\\route_FAFS\\flight_10008\\flight_10008_planning_trajectory.html",
+        "I:\\STUDY\\python\\project\\Energy-prediction\\4.1\\out\\4.1-four-uav\\uav2\\routes\\route_FAFS\\flight_10008\\flight_10008_planning_trajectory.gif",
+        "I:\\STUDY\\python\\project\\Energy-prediction\\4.1\\out\\4.1-four-uav\\uav2\\routes\\route_FAFS\\flight_10008\\flight_10008_summary.json"
+      ]
+    },
+    "FAVS": {
+      "version": "4.1",
+      "route": "FAVS",
+      "source_scene": "FAVS",
+      "split": "val",
+      "flight": 10149,
+      "rows": 3225,
+      "duration_seconds": 644.8000000000001,
+      "coordinate_definition": {
+        "trajectory_x_m": "任务起点局部ENU坐标系东向为正，单位m",
+        "trajectory_y_m": "任务起点局部ENU坐标系北向为正，单位m",
+        "trajectory_z_m": "相对任务起点高度，单位m"
+      },
+      "wind_speed_mps_mean": 4.544719043453774,
+      "wind_direction_deg_circular_mean": 5.577030246668587,
+      "actual_energy_wh": 36.42553330122328,
+      "tcn_energy_wh": 37.75503381517179,
+      "rls_energy_wh": 36.637187839659,
+      "products": [
+        "I:\\STUDY\\python\\project\\Energy-prediction\\4.1\\out\\4.1-four-uav\\uav2\\routes\\route_FAVS\\flight_10149\\flight_10149_planning_aligned.csv",
+        "I:\\STUDY\\python\\project\\Energy-prediction\\4.1\\out\\4.1-four-uav\\uav2\\routes\\route_FAVS\\flight_10149\\flight_10149_power_energy.svg",
+        "I:\\STUDY\\python\\project\\Energy-prediction\\4.1\\out\\4.1-four-uav\\uav2\\routes\\route_FAVS\\flight_10149\\flight_10149_planning_trajectory.html",
+        "I:\\STUDY\\python\\project\\Energy-prediction\\4.1\\out\\4.1-four-uav\\uav2\\routes\\route_FAVS\\flight_10149\\flight_10149_planning_trajectory.gif",
+        "I:\\STUDY\\python\\project\\Energy-prediction\\4.1\\out\\4.1-four-uav\\uav2\\routes\\route_FAVS\\flight_10149\\flight_10149_summary.json"
+      ]
+    },
+    "Random": {
+      "version": "4.1",
+      "route": "Random",
+      "source_scene": "Random",
+      "split": "val",
+      "flight": 10192,
+      "rows": 2800,
+      "duration_seconds": 559.8000000000001,
+      "coordinate_definition": {
+        "trajectory_x_m": "任务起点局部ENU坐标系东向为正，单位m",
+        "trajectory_y_m": "任务起点局部ENU坐标系北向为正，单位m",
+        "trajectory_z_m": "相对任务起点高度，单位m"
+      },
+      "wind_speed_mps_mean": 7.32753917646816,
+      "wind_direction_deg_circular_mean": 1.7506464493462577,
+      "actual_energy_wh": 34.533830859579226,
+      "tcn_energy_wh": 38.18513495805512,
+      "rls_energy_wh": 34.53524968912645,
+      "products": [
+        "I:\\STUDY\\python\\project\\Energy-prediction\\4.1\\out\\4.1-four-uav\\uav2\\routes\\route_Random\\flight_10192\\flight_10192_planning_aligned.csv",
+        "I:\\STUDY\\python\\project\\Energy-prediction\\4.1\\out\\4.1-four-uav\\uav2\\routes\\route_Random\\flight_10192\\flight_10192_power_energy.svg",
+        "I:\\STUDY\\python\\project\\Energy-prediction\\4.1\\out\\4.1-four-uav\\uav2\\routes\\route_Random\\flight_10192\\flight_10192_planning_trajectory.html",
+        "I:\\STUDY\\python\\project\\Energy-prediction\\4.1\\out\\4.1-four-uav\\uav2\\routes\\route_Random\\flight_10192\\flight_10192_planning_trajectory.gif",
+        "I:\\STUDY\\python\\project\\Energy-prediction\\4.1\\out\\4.1-four-uav\\uav2\\routes\\route_Random\\flight_10192\\flight_10192_summary.json"
+      ]
+    },
+    "VAFS": {
+      "version": "4.1",
+      "route": "VAFS",
+      "source_scene": "VAFS",
+      "split": "train",
+      "flight": 10222,
+      "rows": 2612,
+      "duration_seconds": 522.2,
+      "coordinate_definition": {
+        "trajectory_x_m": "任务起点局部ENU坐标系东向为正，单位m",
+        "trajectory_y_m": "任务起点局部ENU坐标系北向为正，单位m",
+        "trajectory_z_m": "相对任务起点高度，单位m"
+      },
+      "wind_speed_mps_mean": 7.6916840626481795,
+      "wind_direction_deg_circular_mean": 358.8112104557808,
+      "actual_energy_wh": 30.87600975926052,
+      "tcn_energy_wh": 30.637762267642437,
+      "rls_energy_wh": 30.897064809985853,
+      "products": [
+        "I:\\STUDY\\python\\project\\Energy-prediction\\4.1\\out\\4.1-four-uav\\uav2\\routes\\route_VAFS\\flight_10222\\flight_10222_planning_aligned.csv",
+        "I:\\STUDY\\python\\project\\Energy-prediction\\4.1\\out\\4.1-four-uav\\uav2\\routes\\route_VAFS\\flight_10222\\flight_10222_power_energy.svg",
+        "I:\\STUDY\\python\\project\\Energy-prediction\\4.1\\out\\4.1-four-uav\\uav2\\routes\\route_VAFS\\flight_10222\\flight_10222_planning_trajectory.html",
+        "I:\\STUDY\\python\\project\\Energy-prediction\\4.1\\out\\4.1-four-uav\\uav2\\routes\\route_VAFS\\flight_10222\\flight_10222_planning_trajectory.gif",
+        "I:\\STUDY\\python\\project\\Energy-prediction\\4.1\\out\\4.1-four-uav\\uav2\\routes\\route_VAFS\\flight_10222\\flight_10222_summary.json"
+      ]
+    },
+    "FAFS_flight_10007": {
+      "version": "4.1",
+      "route": "FAFS_flight_10007",
+      "source_scene": "FAFS",
+      "split": "train",
+      "flight": 10007,
+      "rows": 2772,
+      "duration_seconds": 554.2,
+      "coordinate_definition": {
+        "trajectory_x_m": "任务起点局部ENU坐标系东向为正，单位m",
+        "trajectory_y_m": "任务起点局部ENU坐标系北向为正，单位m",
+        "trajectory_z_m": "相对任务起点高度，单位m"
+      },
+      "wind_speed_mps_mean": 4.285431232545782,
+      "wind_direction_deg_circular_mean": 350.5626891276838,
+      "actual_energy_wh": 35.707496962044665,
+      "tcn_energy_wh": 35.330809983147404,
+      "rls_energy_wh": 35.602407573245536,
+      "products": [
+        "I:\\STUDY\\python\\project\\Energy-prediction\\4.1\\out\\4.1-four-uav\\uav2\\routes\\route_FAFS_flight_10007\\flight_10007\\flight_10007_planning_aligned.csv",
+        "I:\\STUDY\\python\\project\\Energy-prediction\\4.1\\out\\4.1-four-uav\\uav2\\routes\\route_FAFS_flight_10007\\flight_10007\\flight_10007_power_energy.svg",
+        "I:\\STUDY\\python\\project\\Energy-prediction\\4.1\\out\\4.1-four-uav\\uav2\\routes\\route_FAFS_flight_10007\\flight_10007\\flight_10007_planning_trajectory.html",
+        "I:\\STUDY\\python\\project\\Energy-prediction\\4.1\\out\\4.1-four-uav\\uav2\\routes\\route_FAFS_flight_10007\\flight_10007\\flight_10007_planning_trajectory.gif",
+        "I:\\STUDY\\python\\project\\Energy-prediction\\4.1\\out\\4.1-four-uav\\uav2\\routes\\route_FAFS_flight_10007\\flight_10007\\flight_10007_summary.json"
+      ]
+    },
+    "FAFS_flight_10020": {
+      "version": "4.1",
+      "route": "FAFS_flight_10020",
+      "source_scene": "FAFS",
+      "split": "train",
+      "flight": 10020,
+      "rows": 2779,
+      "duration_seconds": 555.6,
+      "coordinate_definition": {
+        "trajectory_x_m": "任务起点局部ENU坐标系东向为正，单位m",
+        "trajectory_y_m": "任务起点局部ENU坐标系北向为正，单位m",
+        "trajectory_z_m": "相对任务起点高度，单位m"
+      },
+      "wind_speed_mps_mean": 6.6201453389189036,
+      "wind_direction_deg_circular_mean": 354.7319580953486,
+      "actual_energy_wh": 33.30075210045537,
+      "tcn_energy_wh": 34.05777333450294,
+      "rls_energy_wh": 33.38689748153611,
+      "products": [
+        "I:\\STUDY\\python\\project\\Energy-prediction\\4.1\\out\\4.1-four-uav\\uav2\\routes\\route_FAFS_flight_10020\\flight_10020\\flight_10020_planning_aligned.csv",
+        "I:\\STUDY\\python\\project\\Energy-prediction\\4.1\\out\\4.1-four-uav\\uav2\\routes\\route_FAFS_flight_10020\\flight_10020\\flight_10020_power_energy.svg",
+        "I:\\STUDY\\python\\project\\Energy-prediction\\4.1\\out\\4.1-four-uav\\uav2\\routes\\route_FAFS_flight_10020\\flight_10020\\flight_10020_planning_trajectory.html",
+        "I:\\STUDY\\python\\project\\Energy-prediction\\4.1\\out\\4.1-four-uav\\uav2\\routes\\route_FAFS_flight_10020\\flight_10020\\flight_10020_planning_trajectory.gif",
+        "I:\\STUDY\\python\\project\\Energy-prediction\\4.1\\out\\4.1-four-uav\\uav2\\routes\\route_FAFS_flight_10020\\flight_10020\\flight_10020_summary.json"
+      ]
+    },
+    "FAVS_flight_10166": {
+      "version": "4.1",
+      "route": "FAVS_flight_10166",
+      "source_scene": "FAVS",
+      "split": "train",
+      "flight": 10166,
+      "rows": 3200,
+      "duration_seconds": 639.8000000000001,
+      "coordinate_definition": {
+        "trajectory_x_m": "任务起点局部ENU坐标系东向为正，单位m",
+        "trajectory_y_m": "任务起点局部ENU坐标系北向为正，单位m",
+        "trajectory_z_m": "相对任务起点高度，单位m"
+      },
+      "wind_speed_mps_mean": 3.5155669387079094,
+      "wind_direction_deg_circular_mean": 5.404994242893927,
+      "actual_energy_wh": 44.902396565771056,
+      "tcn_energy_wh": 44.07452375878212,
+      "rls_energy_wh": 44.850044464839954,
+      "products": [
+        "I:\\STUDY\\python\\project\\Energy-prediction\\4.1\\out\\4.1-four-uav\\uav2\\routes\\route_FAVS_flight_10166\\flight_10166\\flight_10166_planning_aligned.csv",
+        "I:\\STUDY\\python\\project\\Energy-prediction\\4.1\\out\\4.1-four-uav\\uav2\\routes\\route_FAVS_flight_10166\\flight_10166\\flight_10166_power_energy.svg",
+        "I:\\STUDY\\python\\project\\Energy-prediction\\4.1\\out\\4.1-four-uav\\uav2\\routes\\route_FAVS_flight_10166\\flight_10166\\flight_10166_planning_trajectory.html",
+        "I:\\STUDY\\python\\project\\Energy-prediction\\4.1\\out\\4.1-four-uav\\uav2\\routes\\route_FAVS_flight_10166\\flight_10166\\flight_10166_planning_trajectory.gif",
+        "I:\\STUDY\\python\\project\\Energy-prediction\\4.1\\out\\4.1-four-uav\\uav2\\routes\\route_FAVS_flight_10166\\flight_10166\\flight_10166_summary.json"
+      ]
+    },
+    "FAVS_flight_10162": {
+      "version": "4.1",
+      "route": "FAVS_flight_10162",
+      "source_scene": "FAVS",
+      "split": "val",
+      "flight": 10162,
+      "rows": 3229,
+      "duration_seconds": 645.6,
+      "coordinate_definition": {
+        "trajectory_x_m": "任务起点局部ENU坐标系东向为正，单位m",
+        "trajectory_y_m": "任务起点局部ENU坐标系北向为正，单位m",
+        "trajectory_z_m": "相对任务起点高度，单位m"
+      },
+      "wind_speed_mps_mean": 4.289009781584552,
+      "wind_direction_deg_circular_mean": 12.885430253208142,
+      "actual_energy_wh": 44.703028978193636,
+      "tcn_energy_wh": 41.49306414752532,
+      "rls_energy_wh": 44.37405786770201,
+      "products": [
+        "I:\\STUDY\\python\\project\\Energy-prediction\\4.1\\out\\4.1-four-uav\\uav2\\routes\\route_FAVS_flight_10162\\flight_10162\\flight_10162_planning_aligned.csv",
+        "I:\\STUDY\\python\\project\\Energy-prediction\\4.1\\out\\4.1-four-uav\\uav2\\routes\\route_FAVS_flight_10162\\flight_10162\\flight_10162_power_energy.svg",
+        "I:\\STUDY\\python\\project\\Energy-prediction\\4.1\\out\\4.1-four-uav\\uav2\\routes\\route_FAVS_flight_10162\\flight_10162\\flight_10162_planning_trajectory.html",
+        "I:\\STUDY\\python\\project\\Energy-prediction\\4.1\\out\\4.1-four-uav\\uav2\\routes\\route_FAVS_flight_10162\\flight_10162\\flight_10162_planning_trajectory.gif",
+        "I:\\STUDY\\python\\project\\Energy-prediction\\4.1\\out\\4.1-four-uav\\uav2\\routes\\route_FAVS_flight_10162\\flight_10162\\flight_10162_summary.json"
+      ]
+    }
+  }
+}

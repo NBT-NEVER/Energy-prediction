@@ -20,7 +20,7 @@ import torch
 VERSION_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(VERSION_DIR))
 
-from config import build_config  # noqa: E402
+from config import build_uav_config  # noqa: E402
 from data_utils import BASE_FEATURE_COLUMNS, FEATURE_COLUMNS, SMA_FEATURE_COLUMNS, validate_processed_data  # noqa: E402
 from main import _demo_task  # noqa: E402
 from task_api import REQUIRED_PLANNING_COLUMNS, validate_task_input  # noqa: E402
@@ -38,7 +38,7 @@ EXPECTED_BASE_FEATURES = [
     "uav_type",
     "planned",
 ]
-EXPECTED_FEATURES = EXPECTED_BASE_FEATURES + [
+EXPECTED_FEATURES = [column for column in EXPECTED_BASE_FEATURES if column != "uav_type"] + [
     "position_x_m_sma", "position_y_m_sma", "position_z_m_sma", "wind_speed_sma", "wind_angle_sma",
 ]
 
@@ -52,13 +52,15 @@ class ContractTests(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls) -> None:
-        cls.cfg = build_config()
+        cls.cfg = build_uav_config(1)
 
     def test_feature_order_is_exact(self) -> None:
         self.assertEqual(BASE_FEATURE_COLUMNS, EXPECTED_BASE_FEATURES)
         self.assertEqual(FEATURE_COLUMNS, EXPECTED_FEATURES)
         self.assertEqual(REQUIRED_PLANNING_COLUMNS, ["task_id", *EXPECTED_BASE_FEATURES])
         self.assertNotIn("route", FEATURE_COLUMNS)
+        self.assertNotIn("uav_type", FEATURE_COLUMNS)
+        self.assertEqual(len(FEATURE_COLUMNS), 14)
 
     def test_demo_uses_only_interface_columns(self) -> None:
         task = _demo_task(self.cfg)
@@ -78,22 +80,24 @@ class ContractTests(unittest.TestCase):
             validate_task_input(task, self.cfg)
 
     def test_processed_data_consistency(self) -> None:
-        frame = pd.read_csv(self.cfg.clean_data_csv)
-        checks = validate_processed_data(frame, self.cfg)
-        self.assertTrue(checks["finite_values"])
-        self.assertTrue(checks["airborne_le_motor_on"])
-        self.assertFalse(checks["route_enters_model"])
+        frame = pd.read_csv(self.cfg.clean_data_csv, low_memory=False)
+        from multi_uav import validate_combined
+        checks = validate_combined(frame)
+        self.assertTrue(checks["finite"])
+        self.assertFalse(checks["split_overlap"])
+        self.assertFalse(checks["uav_type_enters_model"])
 
     def test_artifact_feature_contract(self) -> None:
         metadata = json.loads(self.cfg.feature_meta_json.read_text(encoding="utf-8"))
         scaler = json.loads(self.cfg.scaler_json.read_text(encoding="utf-8"))
         checkpoint = torch.load(self.cfg.final_model_file, map_location="cpu", weights_only=False)
-        self.assertEqual(metadata["feature_columns"], EXPECTED_BASE_FEATURES)
+        self.assertEqual(metadata["feature_columns"], [c for c in EXPECTED_BASE_FEATURES if c != "uav_type"])
         self.assertEqual(metadata["sma_feature_columns"], SMA_FEATURE_COLUMNS)
         self.assertEqual(scaler["feature_columns"], EXPECTED_FEATURES)
         self.assertEqual(checkpoint["feature_columns"], EXPECTED_FEATURES)
         self.assertEqual(scaler["target_column"], "power_w")
         self.assertEqual(checkpoint["target_column"], "power_w")
+        self.assertEqual(checkpoint["uav_id"], 1)
 
 
 if __name__ == "__main__":

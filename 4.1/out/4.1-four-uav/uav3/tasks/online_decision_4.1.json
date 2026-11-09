@@ -1,0 +1,85 @@
+{
+  "version": "4.1",
+  "updated_window": 0,
+  "executed_end_row": 5,
+  "window_baseline_energy_wh": 0.022086819118923615,
+  "window_actual_energy_wh": 0.023191160074869797,
+  "window_actual_base_energy_wh": 0.023191160074869797,
+  "executed_energy_wh": 0.023191160074869797,
+  "remaining_energy_wh": 2.3919739025570124,
+  "remaining_energy_lower_wh": 1.8011915815584918,
+  "remaining_energy_upper_wh": 2.982756223555533,
+  "predicted_final_energy_wh": 2.4151650626318824,
+  "predicted_final_lower_wh": 1.8243827416333616,
+  "predicted_final_upper_wh": 3.005947383630403,
+  "confidence": 0.95,
+  "interval_width_wh": 1.1815646419970411,
+  "uav_id": 3,
+  "interval_components": {
+    "lower_wh": 1.8011915815584905,
+    "upper_wh": 2.9827562235555316,
+    "mean_wh": 2.391973902557011,
+    "radius_wh": 0.5907823209985205,
+    "horizon_windows": 39.0,
+    "parameter_variance_wh2": 0.0008265770361354404,
+    "independent_variance_wh2": 0.001347929143495825,
+    "correlation_variance_wh2": 0.0,
+    "drift_variance_wh2": 4.173669828802741e-05,
+    "residual_mean_wh": 0.00016565114339192732,
+    "residual_variance_wh2": 3.456228573066218e-05,
+    "residual_lag_correlation": 0.0,
+    "calibration_scale": 6.402811601502082
+  },
+  "interval_method": "causal_residual_drift_correlation_parameter_variance",
+  "interval_update_count": 1,
+  "recent_residual_wh": 0.0011043409559461821,
+  "last_observation_impact": {
+    "remaining_prediction_change_wh": 0.00025507880619812795,
+    "remaining_interval_width_before_wh": 1.261805208191344,
+    "remaining_interval_width_after_wh": 1.1815646419970411,
+    "final_interval_before_update_lower_wh": 1.784007379730012,
+    "final_interval_before_update_upper_wh": 3.0458125879213562
+  },
+  "parameter_state": {
+    "theta_bias": 4.496725130205714e-07,
+    "theta_bias_wh_per_window": 4.496725130205714e-07,
+    "theta_scale": 1.0000993183545783,
+    "covariance": [
+      [
+        0.00040799706681439343,
+        -3.670796024657721e-05
+      ],
+      [
+        -3.670796024657721e-05,
+        4.073525032279317
+      ]
+    ],
+    "residual_ema": 0.00016565114339192732,
+    "residual_std": 0.0058789697848060235,
+    "last_residual_wh": 0.0011043409559461821,
+    "residual_lag_cov_wh2": 0.0,
+    "covariance_trace": 4.073933029346131,
+    "bias_prior_std_wh": 0.01,
+    "interval_scale": 6.402811601502082,
+    "window_interval_scale": 1.0403951796632551,
+    "initial_residual_std_wh": 0.006359740134222574,
+    "update_count": 1
+  },
+  "available_energy_wh": 80.0,
+  "return_energy_upper_wh": 8.0,
+  "safety_reserve_wh": 1.0,
+  "required_energy_wh": 11.982756223555533,
+  "battery_feasible": true,
+  "window_energy_deviation_wh": 0.0011043409559461821,
+  "window_energy_relative_deviation_percent": 5.000000000000006,
+  "decision_thresholds": {
+    "replan_relative_deviation": 0.15,
+    "degrade_relative_deviation": 0.3,
+    "pause_relative_deviation": 0.5
+  },
+  "replan_required": false,
+  "degraded_execution_recommended": false,
+  "pause_required": false,
+  "return_or_charge_required": false,
+  "decision": "continue"
+}

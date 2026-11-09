@@ -1,0 +1,124 @@
+path,kind,source,axes_and_units,observation,limitation
+figures/custom/custom_cumulative_energy.svg,svg,tasks/task_before_prediction_4.1.csv,横轴为任务相对时间（s），纵轴为区间或累计能耗（Wh）。,40s合成路线的接口演示，区间来自本机已校准模型；没有该路线的独立实测标签。,不用于验证模型精度或跨场景泛化，online-demo中的反馈为构造值。
+figures/custom/custom_power_timeseries.svg,svg,tasks/task_before_prediction_4.1.csv,横轴为任务相对时间（s），纵轴为功率（W），对比实际、TCN与RLS或任务前区间。,40s合成路线的接口演示，区间来自本机已校准模型；没有该路线的独立实测标签。,不用于验证模型精度或跨场景泛化，online-demo中的反馈为构造值。
+figures/flight_10015_online_interval.svg,svg,model/trace_4.1.csv,上图时间s/功率W，中图时间s/整任务终值Wh，下图时间s/各方差分量平方根Wh；反馈前后使用同一剩余路线。,反馈后覆盖98.129%，平均宽度56.278Wh；图中任务按flight编号固定取前两条。,只描述本机冻结测试回放；曲线形态不构成跨机型因果结论。
+figures/flight_10018_online_interval.svg,svg,model/trace_4.1.csv,上图时间s/功率W，中图时间s/整任务终值Wh，下图时间s/各方差分量平方根Wh；反馈前后使用同一剩余路线。,反馈后覆盖98.129%，平均宽度56.278Wh；图中任务按flight编号固定取前两条。,只描述本机冻结测试回放；曲线形态不构成跨机型因果结论。
+figures/prediction/flight_10131_power_timeseries.svg,svg,predictions/test_predictions_4.1.csv,横轴为任务相对时间（s），纵轴为功率（W），对比实际、TCN与RLS或任务前区间。,TCN/RLS采样功率WAPE=5.550%/4.935%；散点最多固定seed抽12000点，指标使用全部测试点。,时序图固定取最长3个测试任务；残差直方图将超出99%绝对分位的尾部裁到边界，尾部并未从指标删除。
+figures/prediction/flight_10131_second_energy_timeseries.svg,svg,model/window_energy_summary_4.1.csv,横轴1s反馈窗口编号，纵轴该窗口能量Wh，包含独立标记的不足1s尾窗；实际/TCN/RLS按图例区分。,TCN/RLS采样功率WAPE=5.550%/4.935%；散点最多固定seed抽12000点，指标使用全部测试点。,时序图固定取最长3个测试任务；残差直方图将超出99%绝对分位的尾部裁到边界，尾部并未从指标删除。
+figures/prediction/flight_10163_power_timeseries.svg,svg,predictions/test_predictions_4.1.csv,横轴为任务相对时间（s），纵轴为功率（W），对比实际、TCN与RLS或任务前区间。,TCN/RLS采样功率WAPE=5.550%/4.935%；散点最多固定seed抽12000点，指标使用全部测试点。,时序图固定取最长3个测试任务；残差直方图将超出99%绝对分位的尾部裁到边界，尾部并未从指标删除。
+figures/prediction/flight_10163_second_energy_timeseries.svg,svg,model/window_energy_summary_4.1.csv,横轴1s反馈窗口编号，纵轴该窗口能量Wh，包含独立标记的不足1s尾窗；实际/TCN/RLS按图例区分。,TCN/RLS采样功率WAPE=5.550%/4.935%；散点最多固定seed抽12000点，指标使用全部测试点。,时序图固定取最长3个测试任务；残差直方图将超出99%绝对分位的尾部裁到边界，尾部并未从指标删除。
+figures/prediction/flight_10169_power_timeseries.svg,svg,predictions/test_predictions_4.1.csv,横轴为任务相对时间（s），纵轴为功率（W），对比实际、TCN与RLS或任务前区间。,TCN/RLS采样功率WAPE=5.550%/4.935%；散点最多固定seed抽12000点，指标使用全部测试点。,时序图固定取最长3个测试任务；残差直方图将超出99%绝对分位的尾部裁到边界，尾部并未从指标删除。
+figures/prediction/flight_10169_second_energy_timeseries.svg,svg,model/window_energy_summary_4.1.csv,横轴1s反馈窗口编号，纵轴该窗口能量Wh，包含独立标记的不足1s尾窗；实际/TCN/RLS按图例区分。,TCN/RLS采样功率WAPE=5.550%/4.935%；散点最多固定seed抽12000点，指标使用全部测试点。,时序图固定取最长3个测试任务；残差直方图将超出99%绝对分位的尾部裁到边界，尾部并未从指标删除。
+figures/prediction/power_prediction_scatter.svg,svg,predictions/test_predictions_4.1.csv,横轴为实际功率或能耗，纵轴为预测值；虚线为理想一致线。,TCN/RLS采样功率WAPE=5.550%/4.935%；散点最多固定seed抽12000点，指标使用全部测试点。,时序图固定取最长3个测试任务；残差直方图将超出99%绝对分位的尾部裁到边界，尾部并未从指标删除。
+figures/prediction/power_residual_histogram.svg,svg,predictions/test_predictions_4.1.csv,横轴为预测值减实际值，纵轴为样本或窗口频数。,TCN/RLS采样功率WAPE=5.550%/4.935%；散点最多固定seed抽12000点，指标使用全部测试点。,时序图固定取最长3个测试任务；残差直方图将超出99%绝对分位的尾部裁到边界，尾部并未从指标删除。
+figures/prediction/rls_energy_window_prediction_scatter.svg,svg,model/window_energy_summary_4.1.csv,横轴为实际功率或能耗，纵轴为预测值；虚线为理想一致线。,TCN/RLS采样功率WAPE=5.550%/4.935%；散点最多固定seed抽12000点，指标使用全部测试点。,时序图固定取最长3个测试任务；残差直方图将超出99%绝对分位的尾部裁到边界，尾部并未从指标删除。
+figures/prediction/rls_energy_window_residual_histogram.svg,svg,model/window_energy_summary_4.1.csv,横轴为预测值减实际值，纵轴为样本或窗口频数。,TCN/RLS采样功率WAPE=5.550%/4.935%；散点最多固定seed抽12000点，指标使用全部测试点。,时序图固定取最长3个测试任务；残差直方图将超出99%绝对分位的尾部裁到边界，尾部并未从指标删除。
+figures/prediction/second_energy_prediction_scatter.svg,svg,predictions/test_predictions_4.1.csv,横轴实际能耗Wh/预测减实际Wh，纵轴预测能耗Wh/频数；这里是0.2s时间步，非1s窗口。,TCN/RLS采样功率WAPE=5.550%/4.935%；散点最多固定seed抽12000点，指标使用全部测试点。,时序图固定取最长3个测试任务；残差直方图将超出99%绝对分位的尾部裁到边界，尾部并未从指标删除。
+figures/prediction/second_energy_residual_histogram.svg,svg,predictions/test_predictions_4.1.csv,横轴实际能耗Wh/预测减实际Wh，纵轴预测能耗Wh/频数；这里是0.2s时间步，非1s窗口。,TCN/RLS采样功率WAPE=5.550%/4.935%；散点最多固定seed抽12000点，指标使用全部测试点。,时序图固定取最长3个测试任务；残差直方图将超出99%绝对分位的尾部裁到边界，尾部并未从指标删除。
+figures/results/evaluation_metrics.svg,svg,model/evaluation_4.1.csv,坐标轴按图中中文单位标注，颜色区分TCN基线、RLS修正和真实值。,本机TCN/RLS测试任务WAPE分别为2.120%/0.263%。,只描述本机冻结测试回放；曲线形态不构成跨机型因果结论。
+figures/results/flight_energy_actual_vs_predicted.svg,svg,model/flight_energy_summary_4.1.csv,横轴为测试flight编号，纵轴为总能耗或预测误差（Wh）。,本机TCN/RLS测试任务WAPE分别为2.120%/0.263%。 实际任务能量范围5.964至47.364Wh；阴影是任务前TCN区间。,只描述本机冻结测试回放；曲线形态不构成跨机型因果结论。
+figures/results/flight_energy_error.svg,svg,model/flight_energy_summary_4.1.csv,横轴为测试flight编号，纵轴为总能耗或预测误差（Wh）。,本机TCN/RLS测试任务WAPE分别为2.120%/0.263%。 实际任务能量范围5.964至47.364Wh；阴影是任务前TCN区间。,只描述本机冻结测试回放；曲线形态不构成跨机型因果结论。
+figures/results/input_stratified_errors.svg,svg,model/interval_stratified_evaluation_4.1.csv,横轴任务输入分箱及测试flight数n；纵轴各分箱TCN/RLS任务能耗WAPE%。,风速、载荷和任务长度均按任务输入分层，分箱样本数直接显示在图中；空分箱不画。,分箱数量不均，少数flight的高低误差不代表稳定总体规律。
+figures/results/interval_progress.svg,svg,model/interval_stages_4.1.csv,横轴0/25/50/75%任务进度；纵轴覆盖率%、平均宽度Wh、区间评分Wh；每flight每阶段计一次。,0%进度覆盖100.00%/宽度45.593Wh；25%进度覆盖100.00%/宽度92.717Wh；50%进度覆盖100.00%/宽度48.276Wh；75%进度覆盖100.00%/宽度23.384Wh。,只描述本机冻结测试回放；曲线形态不构成跨机型因果结论。
+figures/results/planned_state_transitions.svg,svg,model/planned_state_transitions_4.1.csv,每个子图横轴为任务相对时间（s），纵轴为0/1/2状态，分别表示停机、仅电机运行、飞行。,按本机各场景的代表flight展示0/1/2状态；切换数量来自同一代表任务。,只描述本机冻结测试回放；曲线形态不构成跨机型因果结论。
+figures/results/power_bin_mae.svg,svg,model/power_bin_evaluation_4.1.csv,横轴为真实功率区间，纵轴为功率MAE（W）。,最高MAE分箱为450-600W，MAE=194.160W，包含1个采样点。,只描述本机冻结测试回放；曲线形态不构成跨机型因果结论。
+figures/results/rls_energy_window_count_comparison.svg,svg,model/rls_energy_window_comparison_4.1.csv,横轴为RLS反馈窗长度（s），纵轴为WAPE、误差、决定系数或窗口数量，具体编码见图例。,1/2/5/10/20s为固定参数下的反馈频率敏感性回放，主流程仍使用1s。,其余反馈窗未重新选参或校准区间，误差比较不能用作区间覆盖保证或测试集选参。
+figures/results/rls_energy_window_energy_metrics.svg,svg,model/rls_energy_window_comparison_4.1.csv,横轴为RLS反馈窗长度（s），纵轴为WAPE、误差、决定系数或窗口数量，具体编码见图例。,1/2/5/10/20s为固定参数下的反馈频率敏感性回放，主流程仍使用1s。,其余反馈窗未重新选参或校准区间，误差比较不能用作区间覆盖保证或测试集选参。
+figures/results/rls_energy_window_error_comparison.svg,svg,model/rls_energy_window_comparison_4.1.csv,横轴为RLS反馈窗长度（s），纵轴为WAPE、误差、决定系数或窗口数量，具体编码见图例。,1/2/5/10/20s为固定参数下的反馈频率敏感性回放，主流程仍使用1s。,其余反馈窗未重新选参或校准区间，误差比较不能用作区间覆盖保证或测试集选参。
+figures/results/rls_grid_scores_4.1.svg,svg,rls/rls_tuning_4.1.csv,横轴为遗忘因子，纵轴为初始协方差，颜色和单元格数值为验证flight能耗WAPE（%）。,49组中最优遗忘因子0.99、初始协方差4，selection任务WAPE=0.346%。,只描述本机冻结测试回放；曲线形态不构成跨机型因果结论。
+figures/task_energy.svg,svg,model/flights_4.1.csv,横轴epoch/测试flight；纵轴分别为SmoothL1/任务能耗Wh；图例区分训练/selection或实际/TCN/RLS。,本机TCN/RLS测试任务WAPE分别为2.120%/0.263%。,只描述本机冻结测试回放；曲线形态不构成跨机型因果结论。
+figures/training/candidate_validation_wape.svg,svg,model/tcn_sma_window_tuning_4.1.csv,横轴为TCN时间窗候选（s），纵轴为验证误差或综合选择分数。,32组候选，每组20轮；最优TCN=1s，SMA=5s，分数=9.7987，任务WAPE=2.776%。,搜索仅使用selection；候选排序不保证独立测试集上的排序，也不搜索网络通道和学习率。
+figures/training/hyperparameter_ranking.svg,svg,model/tcn_sma_window_tuning_4.1.csv,横轴为TCN时间窗候选（s），纵轴为验证误差或综合选择分数。,32组候选，每组20轮；最优TCN=1s，SMA=5s，分数=9.7987，任务WAPE=2.776%。,搜索仅使用selection；候选排序不保证独立测试集上的排序，也不搜索网络通道和学习率。
+figures/training/joint_tcn_selection_score.svg,svg,model/tcn_sma_window_tuning_4.1.csv,横轴TCN窗口s，纵轴SMA窗口s；颜色/格内数字为selection综合分数或任务WAPE%。,32组候选，每组20轮；最优TCN=1s，SMA=5s，分数=9.7987，任务WAPE=2.776%。,搜索仅使用selection；候选排序不保证独立测试集上的排序，也不搜索网络通道和学习率。
+figures/training/joint_val_tcn_flight_energy_wape.svg,svg,model/tcn_sma_window_tuning_4.1.csv,横轴TCN窗口s，纵轴SMA窗口s；颜色/格内数字为selection综合分数或任务WAPE%。,32组候选，每组20轮；最优TCN=1s，SMA=5s，分数=9.7987，任务WAPE=2.776%。,搜索仅使用selection；候选排序不保证独立测试集上的排序，也不搜索网络通道和学习率。
+figures/training/learning_rate_schedule.svg,svg,model/training_log_4.1.csv,横轴为epoch，纵轴为AdamW学习率。,正式训练80轮，最低selection损失0.067392出现在第40轮；末轮损失0.078648。,搜索仅使用selection；候选排序不保证独立测试集上的排序，也不搜索网络通道和学习率。
+figures/training/loss_curve_4.1.svg,svg,model/training_log_4.1.csv,横轴为正式训练epoch，纵轴为标准化功率SmoothL1；两条曲线表示训练集和selection集。,正式训练80轮，最低selection损失0.067392出现在第40轮；末轮损失0.078648。,搜索仅使用selection；候选排序不保证独立测试集上的排序，也不搜索网络通道和学习率。
+figures/training.svg,svg,model/training_log_4.1.csv,横轴epoch/测试flight；纵轴分别为SmoothL1/任务能耗Wh；图例区分训练/selection或实际/TCN/RLS。,本机TCN/RLS测试任务WAPE分别为2.120%/0.263%。,只描述本机冻结测试回放；曲线形态不构成跨机型因果结论。
+rls/flight_10131_rls_parameter_trace.svg,svg,rls/rls_parameter_trace_4.1.csv,横轴为完整RLS更新窗口编号，纵轴分别为偏置（Wh/窗口）和缩放系数。,完整窗口共9838次更新，偏置范围-0.00174至0.00773Wh/窗，缩放范围0.8849至1.1225。,只描述本机冻结测试回放；曲线形态不构成跨机型因果结论。
+rls/flight_10163_rls_parameter_trace.svg,svg,rls/rls_parameter_trace_4.1.csv,横轴为完整RLS更新窗口编号，纵轴分别为偏置（Wh/窗口）和缩放系数。,完整窗口共9838次更新，偏置范围-0.00174至0.00773Wh/窗，缩放范围0.8849至1.1225。,只描述本机冻结测试回放；曲线形态不构成跨机型因果结论。
+rls/flight_10169_rls_parameter_trace.svg,svg,rls/rls_parameter_trace_4.1.csv,横轴为完整RLS更新窗口编号，纵轴分别为偏置（Wh/窗口）和缩放系数。,完整窗口共9838次更新，偏置范围-0.00174至0.00773Wh/窗，缩放范围0.8849至1.1225。,只描述本机冻结测试回放；曲线形态不构成跨机型因果结论。
+rls/rls_future_energy_correction_4.1.gif,gif,rls/rls_future_correction_trace_4.1.csv,横轴为已完成的1 s窗口数；纵轴分别表示最终能耗预测/实际值（Wh）和区间宽度/绝对误差（Wh）。,固定中位时长代表flight=10028.0；初始/最终区间宽度44.428/0.000Wh。,代表任务按时长选取，不保证误差或宽度单调下降；完成时归零是全部实耗已知的边界条件。
+rls/rls_future_energy_correction_4.1.svg,svg,rls/rls_future_correction_trace_4.1.csv,坐标轴按图中中文单位标注，颜色区分TCN基线、RLS修正和真实值。,固定中位时长代表flight=10028.0；初始/最终区间宽度44.428/0.000Wh。,代表任务按时长选取，不保证误差或宽度单调下降；完成时归零是全部实耗已知的边界条件。
+routes/all_routes_trajectory_energy.svg,svg,routes/route_products_summary_4.1.json,左图为ENU三维规划轨迹（m）；右图横轴为任务相对时间（s），纵轴为累计能耗（Wh）。,共8套真实flight，所属场景和train/val/test标签见各路线摘要；能量为实际/TCN/RLS累计值。,参考与执行轨迹共用记录坐标，仅作回放；跨分区展示不计入总体测试指标。累计阴影为各窗边界的累加，无联合覆盖保证；正式整任务区间见在线终值图。
+routes/route_FAFS/flight_10008/flight_10008_planning_trajectory.gif,gif,routes/route_FAFS/flight_10008/flight_10008_planning_aligned.csv,左图横轴为任务相对时间（s）、纵轴为功率（W）；右图为ENU东/北/上三维位置（m），标记随时间推进。,flight=10008，场景=FAFS，分区=train，时长554.8s；实际/TCN/RLS能量为35.169/35.047/35.172Wh。,参考与执行轨迹共用记录坐标，仅作回放；跨分区展示不计入总体测试指标。累计阴影为各窗边界的累加，无联合覆盖保证；正式整任务区间见在线终值图。
+routes/route_FAFS/flight_10008/flight_10008_planning_trajectory.html,html,routes/route_FAFS/flight_10008/flight_10008_planning_aligned.csv,交互三维ENU位置（m）；悬停显示时间s、功率W、风场及诊断速度m/s，可旋转缩放。,flight=10008，场景=FAFS，分区=train，时长554.8s；实际/TCN/RLS能量为35.169/35.047/35.172Wh。,参考与执行轨迹共用记录坐标，仅作回放；跨分区展示不计入总体测试指标。累计阴影为各窗边界的累加，无联合覆盖保证；正式整任务区间见在线终值图。
+routes/route_FAFS/flight_10008/flight_10008_power_energy.svg,svg,routes/route_FAFS/flight_10008/flight_10008_planning_aligned.csv,上下图横轴均为任务相对时间（s）；纵轴分别为功率（W）和累计能耗（Wh）。,flight=10008，场景=FAFS，分区=train，时长554.8s；实际/TCN/RLS能量为35.169/35.047/35.172Wh。,参考与执行轨迹共用记录坐标，仅作回放；跨分区展示不计入总体测试指标。累计阴影为各窗边界的累加，无联合覆盖保证；正式整任务区间见在线终值图。
+routes/route_FAFS_flight_10007/flight_10007/flight_10007_planning_trajectory.gif,gif,routes/route_FAFS_flight_10007/flight_10007/flight_10007_planning_aligned.csv,左图横轴为任务相对时间（s）、纵轴为功率（W）；右图为ENU东/北/上三维位置（m），标记随时间推进。,flight=10007，场景=FAFS，分区=train，时长554.2s；实际/TCN/RLS能量为35.707/35.331/35.602Wh。,参考与执行轨迹共用记录坐标，仅作回放；跨分区展示不计入总体测试指标。累计阴影为各窗边界的累加，无联合覆盖保证；正式整任务区间见在线终值图。
+routes/route_FAFS_flight_10007/flight_10007/flight_10007_planning_trajectory.html,html,routes/route_FAFS_flight_10007/flight_10007/flight_10007_planning_aligned.csv,交互三维ENU位置（m）；悬停显示时间s、功率W、风场及诊断速度m/s，可旋转缩放。,flight=10007，场景=FAFS，分区=train，时长554.2s；实际/TCN/RLS能量为35.707/35.331/35.602Wh。,参考与执行轨迹共用记录坐标，仅作回放；跨分区展示不计入总体测试指标。累计阴影为各窗边界的累加，无联合覆盖保证；正式整任务区间见在线终值图。
+routes/route_FAFS_flight_10007/flight_10007/flight_10007_power_energy.svg,svg,routes/route_FAFS_flight_10007/flight_10007/flight_10007_planning_aligned.csv,上下图横轴均为任务相对时间（s）；纵轴分别为功率（W）和累计能耗（Wh）。,flight=10007，场景=FAFS，分区=train，时长554.2s；实际/TCN/RLS能量为35.707/35.331/35.602Wh。,参考与执行轨迹共用记录坐标，仅作回放；跨分区展示不计入总体测试指标。累计阴影为各窗边界的累加，无联合覆盖保证；正式整任务区间见在线终值图。
+routes/route_FAFS_flight_10020/flight_10020/flight_10020_planning_trajectory.gif,gif,routes/route_FAFS_flight_10020/flight_10020/flight_10020_planning_aligned.csv,左图横轴为任务相对时间（s）、纵轴为功率（W）；右图为ENU东/北/上三维位置（m），标记随时间推进。,flight=10020，场景=FAFS，分区=train，时长555.6s；实际/TCN/RLS能量为33.301/34.058/33.387Wh。,参考与执行轨迹共用记录坐标，仅作回放；跨分区展示不计入总体测试指标。累计阴影为各窗边界的累加，无联合覆盖保证；正式整任务区间见在线终值图。
+routes/route_FAFS_flight_10020/flight_10020/flight_10020_planning_trajectory.html,html,routes/route_FAFS_flight_10020/flight_10020/flight_10020_planning_aligned.csv,交互三维ENU位置（m）；悬停显示时间s、功率W、风场及诊断速度m/s，可旋转缩放。,flight=10020，场景=FAFS，分区=train，时长555.6s；实际/TCN/RLS能量为33.301/34.058/33.387Wh。,参考与执行轨迹共用记录坐标，仅作回放；跨分区展示不计入总体测试指标。累计阴影为各窗边界的累加，无联合覆盖保证；正式整任务区间见在线终值图。
+routes/route_FAFS_flight_10020/flight_10020/flight_10020_power_energy.svg,svg,routes/route_FAFS_flight_10020/flight_10020/flight_10020_planning_aligned.csv,上下图横轴均为任务相对时间（s）；纵轴分别为功率（W）和累计能耗（Wh）。,flight=10020，场景=FAFS，分区=train，时长555.6s；实际/TCN/RLS能量为33.301/34.058/33.387Wh。,参考与执行轨迹共用记录坐标，仅作回放；跨分区展示不计入总体测试指标。累计阴影为各窗边界的累加，无联合覆盖保证；正式整任务区间见在线终值图。
+routes/route_FAVS/flight_10149/flight_10149_planning_trajectory.gif,gif,routes/route_FAVS/flight_10149/flight_10149_planning_aligned.csv,左图横轴为任务相对时间（s）、纵轴为功率（W）；右图为ENU东/北/上三维位置（m），标记随时间推进。,flight=10149，场景=FAVS，分区=val，时长644.8s；实际/TCN/RLS能量为36.426/37.755/36.637Wh。,参考与执行轨迹共用记录坐标，仅作回放；跨分区展示不计入总体测试指标。累计阴影为各窗边界的累加，无联合覆盖保证；正式整任务区间见在线终值图。
+routes/route_FAVS/flight_10149/flight_10149_planning_trajectory.html,html,routes/route_FAVS/flight_10149/flight_10149_planning_aligned.csv,交互三维ENU位置（m）；悬停显示时间s、功率W、风场及诊断速度m/s，可旋转缩放。,flight=10149，场景=FAVS，分区=val，时长644.8s；实际/TCN/RLS能量为36.426/37.755/36.637Wh。,参考与执行轨迹共用记录坐标，仅作回放；跨分区展示不计入总体测试指标。累计阴影为各窗边界的累加，无联合覆盖保证；正式整任务区间见在线终值图。
+routes/route_FAVS/flight_10149/flight_10149_power_energy.svg,svg,routes/route_FAVS/flight_10149/flight_10149_planning_aligned.csv,上下图横轴均为任务相对时间（s）；纵轴分别为功率（W）和累计能耗（Wh）。,flight=10149，场景=FAVS，分区=val，时长644.8s；实际/TCN/RLS能量为36.426/37.755/36.637Wh。,参考与执行轨迹共用记录坐标，仅作回放；跨分区展示不计入总体测试指标。累计阴影为各窗边界的累加，无联合覆盖保证；正式整任务区间见在线终值图。
+routes/route_FAVS_flight_10162/flight_10162/flight_10162_planning_trajectory.gif,gif,routes/route_FAVS_flight_10162/flight_10162/flight_10162_planning_aligned.csv,左图横轴为任务相对时间（s）、纵轴为功率（W）；右图为ENU东/北/上三维位置（m），标记随时间推进。,flight=10162，场景=FAVS，分区=val，时长645.6s；实际/TCN/RLS能量为44.703/41.493/44.374Wh。,参考与执行轨迹共用记录坐标，仅作回放；跨分区展示不计入总体测试指标。累计阴影为各窗边界的累加，无联合覆盖保证；正式整任务区间见在线终值图。
+routes/route_FAVS_flight_10162/flight_10162/flight_10162_planning_trajectory.html,html,routes/route_FAVS_flight_10162/flight_10162/flight_10162_planning_aligned.csv,交互三维ENU位置（m）；悬停显示时间s、功率W、风场及诊断速度m/s，可旋转缩放。,flight=10162，场景=FAVS，分区=val，时长645.6s；实际/TCN/RLS能量为44.703/41.493/44.374Wh。,参考与执行轨迹共用记录坐标，仅作回放；跨分区展示不计入总体测试指标。累计阴影为各窗边界的累加，无联合覆盖保证；正式整任务区间见在线终值图。
+routes/route_FAVS_flight_10162/flight_10162/flight_10162_power_energy.svg,svg,routes/route_FAVS_flight_10162/flight_10162/flight_10162_planning_aligned.csv,上下图横轴均为任务相对时间（s）；纵轴分别为功率（W）和累计能耗（Wh）。,flight=10162，场景=FAVS，分区=val，时长645.6s；实际/TCN/RLS能量为44.703/41.493/44.374Wh。,参考与执行轨迹共用记录坐标，仅作回放；跨分区展示不计入总体测试指标。累计阴影为各窗边界的累加，无联合覆盖保证；正式整任务区间见在线终值图。
+routes/route_FAVS_flight_10166/flight_10166/flight_10166_planning_trajectory.gif,gif,routes/route_FAVS_flight_10166/flight_10166/flight_10166_planning_aligned.csv,左图横轴为任务相对时间（s）、纵轴为功率（W）；右图为ENU东/北/上三维位置（m），标记随时间推进。,flight=10166，场景=FAVS，分区=train，时长639.8s；实际/TCN/RLS能量为44.902/44.075/44.850Wh。,参考与执行轨迹共用记录坐标，仅作回放；跨分区展示不计入总体测试指标。累计阴影为各窗边界的累加，无联合覆盖保证；正式整任务区间见在线终值图。
+routes/route_FAVS_flight_10166/flight_10166/flight_10166_planning_trajectory.html,html,routes/route_FAVS_flight_10166/flight_10166/flight_10166_planning_aligned.csv,交互三维ENU位置（m）；悬停显示时间s、功率W、风场及诊断速度m/s，可旋转缩放。,flight=10166，场景=FAVS，分区=train，时长639.8s；实际/TCN/RLS能量为44.902/44.075/44.850Wh。,参考与执行轨迹共用记录坐标，仅作回放；跨分区展示不计入总体测试指标。累计阴影为各窗边界的累加，无联合覆盖保证；正式整任务区间见在线终值图。
+routes/route_FAVS_flight_10166/flight_10166/flight_10166_power_energy.svg,svg,routes/route_FAVS_flight_10166/flight_10166/flight_10166_planning_aligned.csv,上下图横轴均为任务相对时间（s）；纵轴分别为功率（W）和累计能耗（Wh）。,flight=10166，场景=FAVS，分区=train，时长639.8s；实际/TCN/RLS能量为44.902/44.075/44.850Wh。,参考与执行轨迹共用记录坐标，仅作回放；跨分区展示不计入总体测试指标。累计阴影为各窗边界的累加，无联合覆盖保证；正式整任务区间见在线终值图。
+routes/route_Random/flight_10192/flight_10192_planning_trajectory.gif,gif,routes/route_Random/flight_10192/flight_10192_planning_aligned.csv,左图横轴为任务相对时间（s）、纵轴为功率（W）；右图为ENU东/北/上三维位置（m），标记随时间推进。,flight=10192，场景=Random，分区=val，时长559.8s；实际/TCN/RLS能量为34.534/38.185/34.535Wh。,参考与执行轨迹共用记录坐标，仅作回放；跨分区展示不计入总体测试指标。累计阴影为各窗边界的累加，无联合覆盖保证；正式整任务区间见在线终值图。
+routes/route_Random/flight_10192/flight_10192_planning_trajectory.html,html,routes/route_Random/flight_10192/flight_10192_planning_aligned.csv,交互三维ENU位置（m）；悬停显示时间s、功率W、风场及诊断速度m/s，可旋转缩放。,flight=10192，场景=Random，分区=val，时长559.8s；实际/TCN/RLS能量为34.534/38.185/34.535Wh。,参考与执行轨迹共用记录坐标，仅作回放；跨分区展示不计入总体测试指标。累计阴影为各窗边界的累加，无联合覆盖保证；正式整任务区间见在线终值图。
+routes/route_Random/flight_10192/flight_10192_power_energy.svg,svg,routes/route_Random/flight_10192/flight_10192_planning_aligned.csv,上下图横轴均为任务相对时间（s）；纵轴分别为功率（W）和累计能耗（Wh）。,flight=10192，场景=Random，分区=val，时长559.8s；实际/TCN/RLS能量为34.534/38.185/34.535Wh。,参考与执行轨迹共用记录坐标，仅作回放；跨分区展示不计入总体测试指标。累计阴影为各窗边界的累加，无联合覆盖保证；正式整任务区间见在线终值图。
+routes/route_VAFS/flight_10222/flight_10222_planning_trajectory.gif,gif,routes/route_VAFS/flight_10222/flight_10222_planning_aligned.csv,左图横轴为任务相对时间（s）、纵轴为功率（W）；右图为ENU东/北/上三维位置（m），标记随时间推进。,flight=10222，场景=VAFS，分区=train，时长522.2s；实际/TCN/RLS能量为30.876/30.638/30.897Wh。,参考与执行轨迹共用记录坐标，仅作回放；跨分区展示不计入总体测试指标。累计阴影为各窗边界的累加，无联合覆盖保证；正式整任务区间见在线终值图。
+routes/route_VAFS/flight_10222/flight_10222_planning_trajectory.html,html,routes/route_VAFS/flight_10222/flight_10222_planning_aligned.csv,交互三维ENU位置（m）；悬停显示时间s、功率W、风场及诊断速度m/s，可旋转缩放。,flight=10222，场景=VAFS，分区=train，时长522.2s；实际/TCN/RLS能量为30.876/30.638/30.897Wh。,参考与执行轨迹共用记录坐标，仅作回放；跨分区展示不计入总体测试指标。累计阴影为各窗边界的累加，无联合覆盖保证；正式整任务区间见在线终值图。
+routes/route_VAFS/flight_10222/flight_10222_power_energy.svg,svg,routes/route_VAFS/flight_10222/flight_10222_planning_aligned.csv,上下图横轴均为任务相对时间（s）；纵轴分别为功率（W）和累计能耗（Wh）。,flight=10222，场景=VAFS，分区=train，时长522.2s；实际/TCN/RLS能量为30.876/30.638/30.897Wh。,参考与执行轨迹共用记录坐标，仅作回放；跨分区展示不计入总体测试指标。累计阴影为各窗边界的累加，无联合覆盖保证；正式整任务区间见在线终值图。
+logs/terminal_4.1.log,log,阶段开始结束时间、候选搜索与训练/评价/可视化摘要，UTF-8,CSV列名及JSON字段注明单位,22669 bytes,仅对应本机本轮产物
+model/evaluation_4.1.csv,csv,详细评估汇总；测试功率W/窗口与任务Wh误差、WAPE%、R²及覆盖率%,CSV列名及JSON字段注明单位,7256 bytes,仅对应本机本轮产物
+model/evaluation_4.1.json,json,本机训练、校准、评价或路线摘要；字段内包含来源路径、参数与单位,CSV列名及JSON字段注明单位,1869 bytes,仅对应本机本轮产物
+model/flight_energy_summary_4.1.csv,csv,测试预测按flight积分；实际/TCN/RLS任务Wh与任务前TCN上下界Wh、输入画像,CSV列名及JSON字段注明单位,2509 bytes,仅对应本机本轮产物
+model/flights_4.1.csv,csv,正式simulate_uav逐任务实耗/TCN/RLS能量Wh及完整反馈次数,CSV列名及JSON字段注明单位,1733 bytes,仅对应本机本轮产物
+model/generalization_evaluation_4.1.csv,csv,按本机训练输入支持范围区分范围内/外；flight数、任务WAPE%、MAE/宽度Wh、TCN覆盖%,CSV列名及JSON字段注明单位,6223 bytes,仅对应本机本轮产物
+model/interval_stages_4.1.csv,csv,正式trace按0/25/50/75%任务进度、每flight一次的覆盖%、宽度/评分Wh,CSV列名及JSON字段注明单位,290 bytes,仅对应本机本轮产物
+model/interval_stratified_evaluation_4.1.csv,csv,按风速m/s、风向扇区、载荷g、任务时长s分箱；测试任务WAPE%、覆盖%、宽度Wh,CSV列名及JSON字段注明单位,9785 bytes,仅对应本机本轮产物
+model/planned_state_transitions_4.1.csv,csv,各场景代表任务的0/1/2状态行数与真实切换次数；由合并表筛本机后计算,CSV列名及JSON字段注明单位,244 bytes,仅对应本机本轮产物
+model/power_bin_evaluation_4.1.csv,csv,按真实功率W区间分箱；样本数、MAE/RMSE W及WAPE%,CSV列名及JSON字段注明单位,608 bytes,仅对应本机本轮产物
+model/remaining_task_evaluation_4.1.csv,csv,详细修正轨迹按剩余窗数分层；覆盖%、宽度/误差Wh与形态参考,CSV列名及JSON字段注明单位,1481 bytes,仅对应本机本轮产物
+model/rich_evaluation_4.1.json,json,本机训练、校准、评价或路线摘要；字段内包含来源路径、参数与单位,CSV列名及JSON字段注明单位,8733 bytes,仅对应本机本轮产物
+model/rls_energy_window_comparison_4.1.csv,csv,固定参数下1/2/5/10/20s反馈回放；validation/test点误差与R²、窗口数，不参与选参,CSV列名及JSON字段注明单位,5583 bytes,仅对应本机本轮产物
+model/rls_energy_window_comparison_4.1.json,json,本机训练、校准、评价或路线摘要；字段内包含来源路径、参数与单位,CSV列名及JSON字段注明单位,18397 bytes,仅对应本机本轮产物
+model/rls_energy_window_comparison_by_flight_4.1.csv,csv,同一敏感性回放逐flight能量Wh、误差Wh/%、完整反馈次数,CSV列名及JSON字段注明单位,33954 bytes,仅对应本机本轮产物
+model/rls_energy_window_evaluation_4.1.csv,csv,同一敏感性回放逐窗口实际/TCN/RLS能量Wh及误差、完整窗标识,CSV列名及JSON字段注明单位,12498031 bytes,仅对应本机本轮产物
+model/route_energy_summary_4.1.csv,csv,测试flight按场景聚合的能量Wh、净偏差Wh；聚合相消后相对偏差不等同逐flight WAPE,CSV列名及JSON字段注明单位,519 bytes,仅对应本机本轮产物
+model/run_metadata_4.1.json,json,本机训练、校准、评价或路线摘要；字段内包含来源路径、参数与单位,CSV列名及JSON字段注明单位,2282 bytes,仅对应本机本轮产物
+model/samples_4.1.csv,csv,正式simulate_uav逐0.2s时间s、实际/TCN/RLS功率W,CSV列名及JSON字段注明单位,2998254 bytes,仅对应本机本轮产物
+model/tcn_sma_window_tuning_4.1.csv,csv,32组TCN/SMA窗口s、20轮预算、selection功率/1s/任务WAPE%及综合分数,CSV列名及JSON字段注明单位,5418 bytes,仅对应本机本轮产物
+model/tcn_vs_rls_summary_4.1.csv,csv,详细评价提取的TCN/RLS采样功率、1s窗口与任务WAPE%,CSV列名及JSON字段注明单位,214 bytes,仅对应本机本轮产物
+model/trace_4.1.csv,csv,每次反馈前后整任务终值Wh、四方差Wh²、残差Wh、剩余窗数与参数,CSV列名及JSON字段注明单位,5584560 bytes,仅对应本机本轮产物
+model/training_log_4.1.csv,csv,训练/selection逐轮SmoothL1、学习率与实际轮次；来自各候选和正式训练日志,CSV列名及JSON字段注明单位,63078 bytes,仅对应本机本轮产物
+model/uncertainty_model_4.1.json,json,本机训练、校准、评价或路线摘要；字段内包含来源路径、参数与单位,CSV列名及JSON字段注明单位,1367 bytes,仅对应本机本轮产物
+model/window_energy_summary_4.1.csv,csv,测试预测按1s分窗；实际/TCN/RLS窗口Wh、边界Wh、完整/尾窗标识,CSV列名及JSON字段注明单位,1892904 bytes,仅对应本机本轮产物
+model/windows_4.1.csv,csv,正式simulate_uav观测前窗口能量Wh和区间Wh、完整窗标识,CSV列名及JSON字段注明单位,1288417 bytes,仅对应本机本轮产物
+predictions/all_route_predictions_4.1.csv,csv,train/val/test合并后逐采样回放，用于选取8套路线；保留split，非独立测试指标,CSV列名及JSON字段注明单位,189948226 bytes,仅对应本机本轮产物
+predictions/test_predictions_4.1.csv,csv,测试输入及实际/TCN/RLS逐采样功率W、0.2s能量Wh和窗口分配边界,CSV列名及JSON字段注明单位,29068761 bytes,仅对应本机本轮产物
+rls/rls_future_correction_summary_4.1.json,json,本机训练、校准、评价或路线摘要；字段内包含来源路径、参数与单位,CSV列名及JSON字段注明单位,1541 bytes,仅对应本机本轮产物
+rls/rls_future_correction_trace_4.1.csv,csv,详细评估测试轨迹；观测后剩余及终值能量/边界Wh、参数与形态诊断,CSV列名及JSON字段注明单位,5826068 bytes,仅对应本机本轮产物
+rls/rls_interval_calibration_4.1.json,json,本机训练、校准、评价或路线摘要；字段内包含来源路径、参数与单位,CSV列名及JSON字段注明单位,931 bytes,仅对应本机本轮产物
+rls/rls_parameter_statistics_4.1.csv,csv,上述参数轨迹按route聚合；更新次数、平均偏置Wh/窗及末状态缩放,CSV列名及JSON字段注明单位,201 bytes,仅对应本机本轮产物
+rls/rls_parameter_summary_4.1.json,json,本机训练、校准、评价或路线摘要；字段内包含来源路径、参数与单位,CSV列名及JSON字段注明单位,579 bytes,仅对应本机本轮产物
+rls/rls_parameter_trace_4.1.csv,csv,测试完整反馈窗后的二维RLS参数；偏置Wh/窗、缩放无量纲、协方差与残差,CSV列名及JSON字段注明单位,3851211 bytes,仅对应本机本轮产物
+rls/rls_tuning_4.1.csv,csv,selection上7×7 RLS参数回放的完整flight能量WAPE%,CSV列名及JSON字段注明单位,1479 bytes,仅对应本机本轮产物
+routes/route_FAFS/flight_10008/flight_10008_planning_aligned.csv,csv,对应真实flight回放对齐表；时间s、位置m、诊断速度m/s、功率W、累计能量Wh，包含实际/TCN/RLS,CSV列名及JSON字段注明单位,2342172 bytes,仅对应本机本轮产物
+routes/route_FAFS/flight_10008/flight_10008_summary.json,json,本机训练、校准、评价或路线摘要；字段内包含来源路径、参数与单位,CSV列名及JSON字段注明单位,1432 bytes,仅对应本机本轮产物
+routes/route_FAFS_flight_10007/flight_10007/flight_10007_planning_aligned.csv,csv,对应真实flight回放对齐表；时间s、位置m、诊断速度m/s、功率W、累计能量Wh，包含实际/TCN/RLS,CSV列名及JSON字段注明单位,2350804 bytes,仅对应本机本轮产物
+routes/route_FAFS_flight_10007/flight_10007/flight_10007_summary.json,json,本机训练、校准、评价或路线摘要；字段内包含来源路径、参数与单位,CSV列名及JSON字段注明单位,1499 bytes,仅对应本机本轮产物
+routes/route_FAFS_flight_10020/flight_10020/flight_10020_planning_aligned.csv,csv,对应真实flight回放对齐表；时间s、位置m、诊断速度m/s、功率W、累计能量Wh，包含实际/TCN/RLS,CSV列名及JSON字段注明单位,2383215 bytes,仅对应本机本轮产物
+routes/route_FAFS_flight_10020/flight_10020/flight_10020_summary.json,json,本机训练、校准、评价或路线摘要；字段内包含来源路径、参数与单位,CSV列名及JSON字段注明单位,1497 bytes,仅对应本机本轮产物
+routes/route_FAVS/flight_10149/flight_10149_planning_aligned.csv,csv,对应真实flight回放对齐表；时间s、位置m、诊断速度m/s、功率W、累计能量Wh，包含实际/TCN/RLS,CSV列名及JSON字段注明单位,2716900 bytes,仅对应本机本轮产物
+routes/route_FAVS/flight_10149/flight_10149_summary.json,json,本机训练、校准、评价或路线摘要；字段内包含来源路径、参数与单位,CSV列名及JSON字段注明单位,1426 bytes,仅对应本机本轮产物
+routes/route_FAVS_flight_10162/flight_10162/flight_10162_planning_aligned.csv,csv,对应真实flight回放对齐表；时间s、位置m、诊断速度m/s、功率W、累计能量Wh，包含实际/TCN/RLS,CSV列名及JSON字段注明单位,2779533 bytes,仅对应本机本轮产物
+routes/route_FAVS_flight_10162/flight_10162/flight_10162_summary.json,json,本机训练、校准、评价或路线摘要；字段内包含来源路径、参数与单位,CSV列名及JSON字段注明单位,1496 bytes,仅对应本机本轮产物
+routes/route_FAVS_flight_10166/flight_10166/flight_10166_planning_aligned.csv,csv,对应真实flight回放对齐表；时间s、位置m、诊断速度m/s、功率W、累计能量Wh，包含实际/TCN/RLS,CSV列名及JSON字段注明单位,2701711 bytes,仅对应本机本轮产物
+routes/route_FAVS_flight_10166/flight_10166/flight_10166_summary.json,json,本机训练、校准、评价或路线摘要；字段内包含来源路径、参数与单位,CSV列名及JSON字段注明单位,1511 bytes,仅对应本机本轮产物
+routes/route_products_summary_4.1.json,json,本机训练、校准、评价或路线摘要；字段内包含来源路径、参数与单位,CSV列名及JSON字段注明单位,13370 bytes,仅对应本机本轮产物
+routes/route_Random/flight_10192/flight_10192_planning_aligned.csv,csv,对应真实flight回放对齐表；时间s、位置m、诊断速度m/s、功率W、累计能量Wh，包含实际/TCN/RLS,CSV列名及JSON字段注明单位,2386786 bytes,仅对应本机本轮产物
+routes/route_Random/flight_10192/flight_10192_summary.json,json,本机训练、校准、评价或路线摘要；字段内包含来源路径、参数与单位,CSV列名及JSON字段注明单位,1443 bytes,仅对应本机本轮产物
+routes/route_VAFS/flight_10222/flight_10222_planning_aligned.csv,csv,对应真实flight回放对齐表；时间s、位置m、诊断速度m/s、功率W、累计能量Wh，包含实际/TCN/RLS,CSV列名及JSON字段注明单位,2199450 bytes,仅对应本机本轮产物
+routes/route_VAFS/flight_10222/flight_10222_summary.json,json,本机训练、校准、评价或路线摘要；字段内包含来源路径、参数与单位,CSV列名及JSON字段注明单位,1421 bytes,仅对应本机本轮产物
+tasks/demo_candidate_task_4.1.csv,csv,构造的40s规划路线输入：时间s、位置m、风速m/s、风角rad、载荷g、状态及路由机型,CSV列名及JSON字段注明单位,23835 bytes,仅对应本机本轮产物
+tasks/online_decision_4.1.json,json,本机训练、校准、评价或路线摘要；字段内包含来源路径、参数与单位,CSV列名及JSON字段注明单位,3122 bytes,仅对应本机本轮产物
+tasks/online_remaining_prediction_4.1.csv,csv,合成路线首窗反馈=基线×1.05后的剩余预测Wh，仅作接口演示,CSV列名及JSON字段注明单位,57694 bytes,仅对应本机本轮产物
+tasks/task_before_prediction_4.1.csv,csv,上述合成路线任务前TCN功率W、能量/累计能量及条件区间Wh；无实测标签,CSV列名及JSON字段注明单位,59604 bytes,仅对应本机本轮产物
+tasks/task_before_summary_4.1.json,json,本机训练、校准、评价或路线摘要；字段内包含来源路径、参数与单位,CSV列名及JSON字段注明单位,1037 bytes,仅对应本机本轮产物
+visualization_summary_4.1.json,json,本机训练、校准、评价或路线摘要；字段内包含来源路径、参数与单位,CSV列名及JSON字段注明单位,25102 bytes,仅对应本机本轮产物

@@ -1,0 +1,5 @@
+route,flight,rows,planned_active_rows,planned_flight_rows,planned_switch_count,planned_constraint_passed
+FAFS,10016,3549,2899,2889,3,True
+FAVS,10163,4739,3074,3063,3,True
+Random,10190,3396,2754,2754,2,True
+VAFS,10222,2612,2370,2370,2,True

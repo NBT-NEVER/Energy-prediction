@@ -41,7 +41,13 @@ TITLE_MAP = {
     "custom_power_timeseries": "demo任务功率预测",
     "custom_cumulative_energy": "demo任务累计能耗区间",
     "rls_future_energy_correction_4.1": "未来任务能耗在线校正",
-    "all_routes_trajectory_energy": "八类航线轨迹与累计能耗总览",
+    "all_routes_trajectory_energy": "八套代表飞行轨迹与累计能耗总览",
+    "joint_tcn_selection_score": "TCN×SMA综合选择分数热力图",
+    "joint_val_tcn_flight_energy_wape": "TCN×SMA任务误差热力图",
+    "input_stratified_errors": "风速、载荷与任务时长分层误差",
+    "interval_progress": "整任务区间的进度分层评价",
+    "training": "独立模型训练与选择损失",
+    "task_energy": "测试任务实际与预测能耗",
 }
 
 
@@ -148,13 +154,13 @@ def _axes_for(path: Path) -> str:
     if "power_energy" in name:
         return "上下图横轴均为任务相对时间（s）；纵轴分别为功率（W）和累计能耗（Wh）。"
     if "loss_curve" in name:
-        return "横轴为正式训练epoch，纵轴为标准化MSE；两条曲线表示训练集和验证集。"
+        return "横轴为正式训练epoch，纵轴为标准化功率SmoothL1；两条曲线表示训练集和selection集。"
     if "learning_rate" in name:
         return "横轴为epoch，纵轴为AdamW学习率。"
     if "candidate" in name or "hyperparameter" in name:
         return "横轴为TCN时间窗候选（s），纵轴为验证误差或综合选择分数。"
     if "state_transitions" in name:
-        return "每个子图横轴为任务相对时间（s），纵轴为0/1状态；蓝线为电机状态，绿线为离地状态。"
+        return "每个子图横轴为任务相对时间（s），纵轴为0/1/2状态，分别表示停机、仅电机运行、飞行。"
     if "scatter" in name:
         return "横轴为实际功率或能耗，纵轴为预测值；虚线为理想一致线。"
     if "histogram" in name:
@@ -277,6 +283,10 @@ def generate_output_report(cfg: ExperimentConfig) -> Path:
     调用位置: visualize.generate_all_visualizations或脚本直接运行。
     """
 
+    if cfg.dataset_mode == "four_uav":
+        from multi_uav import write_four_uav_report
+        return write_four_uav_report(out_root=cfg.out_dir.parent, data_dir=cfg.data_dir,
+                                     save_root=cfg.save_dir.parent)
     evaluation = _read_json(cfg.evaluation_json)
     metrics = evaluation["metrics"]
     dataset = _read_json(cfg.dataset_summary_json)
@@ -371,4 +381,5 @@ def generate_output_report(cfg: ExperimentConfig) -> Path:
 
 
 if __name__ == "__main__":
-    print(generate_output_report(build_config()))
+    from multi_uav import write_four_uav_report
+    print(write_four_uav_report())

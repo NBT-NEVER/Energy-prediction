@@ -9,6 +9,7 @@
 from __future__ import annotations
 
 import json
+from statistics import NormalDist
 
 import numpy as np
 import pandas as pd
@@ -50,7 +51,7 @@ def validate_task_input(task: pd.DataFrame, cfg: ExperimentConfig) -> None:
         raise ValueError(f"任务前输入禁止包含实测、标签或伪代理字段: {present}")
     extra = sorted(set(task.columns) - set(REQUIRED_PLANNING_COLUMNS))
     if extra:
-        raise ValueError(f"任务前接口只接受task_id和固定10维基础输入，检测到额外字段: {extra}")
+        raise ValueError(f"任务前接口只接受task_id、9个基础输入和机型路由列，检测到额外字段: {extra}")
     numeric_columns = BASE_FEATURE_COLUMNS
     numeric = task[numeric_columns].apply(pd.to_numeric, errors="coerce")
     if numeric.isna().any().any() or not np.isfinite(numeric.to_numpy(float)).all():
@@ -62,8 +63,9 @@ def validate_task_input(task: pd.DataFrame, cfg: ExperimentConfig) -> None:
         raise ValueError("task_id不能为空字符串")
     if (numeric["payload_g"] < 0).any():
         raise ValueError("payload_g不得为负")
-    if not numeric["uav_type"].eq(0).all():
-        raise ValueError("uav_type只能为0")
+    expected_type = cfg.uav_id if cfg.uav_id is not None else 0
+    if not numeric["uav_type"].eq(expected_type).all():
+        raise ValueError(f"uav_type必须为当前模型机型{expected_type}；该字段仅作模型路由，不进入网络")
     if not numeric["planned"].isin([0.0, 1.0, 2.0]).all():
         raise ValueError("planned只能为0、1或2")
     for task_id, group in task.groupby("task_id", sort=False):
@@ -84,7 +86,7 @@ def validate_task_input(task: pd.DataFrame, cfg: ExperimentConfig) -> None:
 
 
 def planning_to_model_frame(task: pd.DataFrame, cfg: ExperimentConfig) -> pd.DataFrame:
-    """功能: 校验并按固定顺序生成当前10维TCN输入。
+    """功能: 校验机型并生成排除路由编码的14维TCN输入。
     参数: task为完整候选路线，cfg为实验配置对象。
     返回: 不含电池测量、真实功率和真实能耗的模型输入表。
     调用位置: predict_task_before、OnlineTaskSession。
@@ -99,11 +101,16 @@ def planning_to_model_frame(task: pd.DataFrame, cfg: ExperimentConfig) -> pd.Dat
     result["time"] = pd.to_numeric(result["time_s"], errors="raise").astype(float)
     result["dt_seconds"] = float(cfg.resample_seconds)
     result["auxiliary_power_w"] = 0.0
-    result = ensure_model_features(result, max(1, int(round(cfg.sma_default_window_seconds / cfg.resample_seconds))))
+    # 接口必须使用当前机型搜索后保存的SMA窗口，不能继续固定默认5秒。
+    sma_steps = max(1, int(round(cfg.sma_default_window_seconds / cfg.resample_seconds)))
+    if cfg.scaler_json.exists():
+        scaler = json.loads(cfg.scaler_json.read_text(encoding="utf-8"))
+        sma_steps = int(scaler.get("sma_window_steps", sma_steps))
+    result = ensure_model_features(result, sma_steps)
     missing_features = sorted(set(FEATURE_COLUMNS) - set(result.columns))
     if missing_features:
         raise ValueError(f"规划器字段无法派生以下TCN输入: {missing_features}")
-    columns = ["task_id", "flight", "route", "time", "dt_seconds", "auxiliary_power_w", *FEATURE_COLUMNS]
+    columns = ["task_id", "flight", "route", "uav_type", "time", "dt_seconds", "auxiliary_power_w", *FEATURE_COLUMNS]
     return result[columns].copy()
 
 
@@ -114,7 +121,9 @@ def _normal_z(confidence: float) -> float:
     调用位置: predict_task_before。
     """
 
-    return 1.96 if confidence >= 0.95 else 1.645
+    if not 0.0 < float(confidence) < 1.0:
+        raise ValueError("confidence必须位于(0,1)")
+    return NormalDist().inv_cdf((1.0 + float(confidence)) / 2.0)
 
 
 def _conditional_residual_std(model_frame: pd.DataFrame, cfg: ExperimentConfig) -> np.ndarray:
@@ -319,6 +328,13 @@ class OnlineTaskSession:
         self.executed_energy_wh = 0.0
         self.last_window_index = -1
         self.executed_end_row = 0
+        initial = self.rls.interval_components(float(self.base.predicted_base_energy_wh.sum()),
+                                              cfg.default_confidence, len(self.base) / self.window_steps)
+        self.interval_history = [{"updated_window": -1, "executed_energy_wh": 0.0,
+                                  "predicted_final_energy_wh": initial["mean_wh"],
+                                  "predicted_final_lower_wh": initial["lower_wh"],
+                                  "predicted_final_upper_wh": initial["upper_wh"],
+                                  "interval_components": initial}]
 
     def _correct_remaining(self, start_row: int) -> tuple[pd.DataFrame, float, float, float]:
         remain = self.base.iloc[start_row:].copy().reset_index(drop=True)
@@ -418,6 +434,7 @@ class OnlineTaskSession:
         predicted_final = self.executed_energy_wh + remaining_total
         final_lower = self.executed_energy_wh + remaining_lower
         final_upper = self.executed_energy_wh + remaining_upper
+        components = self.rls.interval_components(future_base_before, self.cfg.default_confidence, future_windows)
         reserve = float(safety_reserve_wh if safety_reserve_wh is not None else max(1.0, 0.1 * remaining_upper))
         required = remaining_upper + float(return_energy_upper_wh) + reserve
         feasible = available_energy_wh is None or float(available_energy_wh) >= required
@@ -444,11 +461,16 @@ class OnlineTaskSession:
             "remaining_energy_upper_wh": remaining_upper, "predicted_final_energy_wh": predicted_final,
             "predicted_final_lower_wh": final_lower, "predicted_final_upper_wh": final_upper,
             "confidence": self.cfg.default_confidence, "interval_width_wh": remaining_upper - remaining_lower,
+            "uav_id": self.cfg.uav_id,
+            "interval_components": components,
+            "interval_method": "causal_residual_drift_correlation_parameter_variance",
             "interval_update_count": self.rls.update_count, "recent_residual_wh": self.rls.last_residual_wh,
             "last_observation_impact": {
                 "remaining_prediction_change_wh": remaining_total - before_remaining,
                 "remaining_interval_width_before_wh": before_upper - before_lower,
                 "remaining_interval_width_after_wh": remaining_upper - remaining_lower,
+                "final_interval_before_update_lower_wh": self.executed_energy_wh + before_lower + future_auxiliary,
+                "final_interval_before_update_upper_wh": self.executed_energy_wh + before_upper + future_auxiliary,
             },
             "parameter_state": state, "available_energy_wh": available_energy_wh,
             "return_energy_upper_wh": float(return_energy_upper_wh), "safety_reserve_wh": reserve,
@@ -466,4 +488,28 @@ class OnlineTaskSession:
             "return_or_charge_required": bool(not feasible),
             "decision": decision,
         }
+        self.interval_history.append(summary)
         return remain, summary
+
+    def finish_tail(self, actual_energy_wh: float) -> dict:
+        """功能: 接收不足一个完整反馈窗的末尾实测能量并结束任务。
+        参数: actual_energy_wh为尾窗实测Wh。
+        返回: 已完成任务的零宽度总能耗区间；不更新RLS。
+        调用位置: 外部在线控制器、multi_uav.py。
+        """
+
+        tail_rows = len(self.base) - self.executed_end_row
+        if not 0 < tail_rows < self.window_steps:
+            raise ValueError("仅允许在剩余不足一个完整窗时提交尾窗")
+        if not np.isfinite(actual_energy_wh) or actual_energy_wh < 0:
+            raise ValueError("尾窗实测能量必须为非负有限值")
+        self.executed_energy_wh += float(actual_energy_wh)
+        self.executed_end_row = len(self.base)
+        summary = {"uav_id": self.cfg.uav_id, "executed_energy_wh": self.executed_energy_wh,
+                   "predicted_final_energy_wh": self.executed_energy_wh,
+                   "predicted_final_lower_wh": self.executed_energy_wh,
+                   "predicted_final_upper_wh": self.executed_energy_wh,
+                   "interval_width_wh": 0.0, "rls_update_applied": False,
+                   "interval_update_count": self.rls.update_count, "task_complete": True}
+        self.interval_history.append(summary)
+        return summary

@@ -1,0 +1,82 @@
+{
+  "uav_type": 3,
+  "name": "无人机3-AMOVFLY-R",
+  "feature_columns": [
+    "time_s",
+    "task_duration_s",
+    "position_x_m",
+    "position_y_m",
+    "position_z_m",
+    "wind_speed",
+    "wind_angle",
+    "payload_g",
+    "planned",
+    "position_x_m_sma",
+    "position_y_m_sma",
+    "position_z_m_sma",
+    "wind_speed_sma",
+    "wind_angle_sma"
+  ],
+  "uav_type_enters_network": false,
+  "model_directory": "D:\\Python-files\\Energy-prediction\\model\\4.1-four-uav\\uav3",
+  "checkpoint_available": true,
+  "window_search": {
+    "combinations_completed": 32,
+    "expected_combinations": 32,
+    "epochs_per_candidate_min": 20,
+    "epochs_per_candidate_max": 20,
+    "best_tcn_seconds": 10.0,
+    "best_sma_seconds": 1.0,
+    "best_selection_score": 9.14606428533152,
+    "runner_up_gap": 0.06063758020949628
+  },
+  "epochs_completed": 80,
+  "best_epoch": 59,
+  "best_selection_loss": 0.0734733020265897,
+  "checkpoint_configuration": {
+    "best_val_loss": 0.0734733020265897,
+    "window_steps": 50,
+    "sma_window_steps": 5,
+    "channels": [
+      32,
+      32
+    ],
+    "kernel_size": 3,
+    "dropout": 0.05,
+    "feature_columns": [
+      "time_s",
+      "task_duration_s",
+      "position_x_m",
+      "position_y_m",
+      "position_z_m",
+      "wind_speed",
+      "wind_angle",
+      "payload_g",
+      "planned",
+      "position_x_m_sma",
+      "position_y_m_sma",
+      "position_z_m_sma",
+      "wind_speed_sma",
+      "wind_angle_sma"
+    ],
+    "uav_id": 3,
+    "target_column": "power_w",
+    "resample_seconds": 0.2,
+    "window_seconds": 10.0,
+    "sma_window_seconds": 1.0,
+    "device_used": "cuda"
+  },
+  "sha256": {
+    "best_planning_tcn_4.1.pt": "7c207c0fe98fb48269b74148d97cf8545ae6ec41a094506377bd731a839f2d7d",
+    "final_planning_tcn_4.1.pt": "45e9bd9efd2bdfc98f28a723f9dd28d7ff559cd5cb0731583cfb3912c9620f8c",
+    "planning_scaler_4.1.json": "0d1ff042d3f438bb2a124c2a13f0ed1fdec69e748adf0b60969f284f3de9e65e"
+  },
+  "rls": {
+    "best_forgetting_factor": 0.98,
+    "best_initial_covariance": 4.0,
+    "initial_residual_std_wh": 0.006359740134222574,
+    "interval_scale": 6.402811601502082,
+    "window_interval_scale": 1.0403951796632551,
+    "calibration_flights": 3
+  }
+}

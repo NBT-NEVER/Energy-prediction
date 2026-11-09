@@ -88,3 +88,24 @@ output/
 # 实验5.0完整目录仅保留本地，不再纳入Git跟踪。
 /5.0/
 /TCN-comparison/TCN-AMOVFLY/improve.md
+
+# 实验4.1保留四机可复核摘要、图形与文档；大逐采样表和日志留本地
+!4.1/out/
+4.1/out/*
+!4.1/out/4.1-four-uav/
+!4.1/out/4.1-four-uav/**/
+!4.1/out/4.1-four-uav/**/*
+4.1/out/4.1-four-uav/**/samples_4.1.csv
+4.1/out/4.1-four-uav/**/trace_4.1.csv
+4.1/out/4.1-four-uav/**/windows_4.1.csv
+4.1/out/4.1-four-uav/**/*.log
+4.1/out/4.1-four-uav/**/predictions/*.csv
+4.1/out/4.1-four-uav/**/rls_parameter_trace_4.1.csv
+4.1/out/4.1-four-uav/**/rls_future_correction_trace_4.1.csv
+4.1/out/4.1-four-uav/**/*_planning_aligned.csv
+# 逐窗口回放明细体量较大，汇总指标和图表已经覆盖版本化复核需要
+4.1/out/4.1-four-uav/**/model/rls_energy_window_evaluation_4.1.csv
+4.1/out/4.1-four-uav/**/model/window_energy_summary_4.1.csv
+# 四机路线GIF和Plotly HTML仅作为本地展示产物，避免把约792MB运行时媒体写入Git
+4.1/out/4.1-four-uav/**/*.gif
+4.1/out/4.1-four-uav/**/*.html

@@ -1,206 +1,146 @@
-# 无人机任务前功率与能耗预测实验 4.1
+# 无人机任务前功率与能耗预测实验 4.1：四机型独立模型
 
 ## 目录
 
 - [项目定位](#项目定位)
-- [数据来源与输出](#数据来源与输出)
-- [十五维模型输入](#十五维模型输入)
-- [数据处理](#数据处理)
-- [任务前接口](#任务前接口)
-- [模型与在线修正](#模型与在线修正)
+- [四机数据集](#四机数据集)
+- [模型输入与结构](#模型输入与结构)
+- [RLS在线区间](#rls在线区间)
 - [运行方法](#运行方法)
-- [目录与文件职责](#目录与文件职责)
-- [当前结果边界](#当前结果边界)
+- [目录职责](#目录职责)
+- [结果与限制](#结果与限制)
+- [上一版对照与清理](#上一版对照与清理)
 - [文档分工](#文档分工)
 
 ## 项目定位
 
-实验 4.1 用任务执行前可获得的规划轨迹、任务时长、风场、载荷、机型和合并计划状态预测无人机逐时刻功率与任务能耗。TCN 接收 10 维基础字段和位置/风场五维因果 SMA，共 15 维输入；`route` 只参与数据追踪、切分和分路线统计。
+4.1把 `dji_matrice_100_data` 与 `AMOVFLY-Dataset` 合并保存，使用 `uav_type` 区分四架无人机，训练入口按机型筛选为四个独立模型。编号固定为：无人机1=DJI Matrice 100，无人机2=AMOVFLY-Y，无人机3=AMOVFLY-R，无人机4=AMOVFLY-G。机型编码只用于筛选、模型路由和结果追踪，绝不进入TCN输入张量。
 
-模型给出任务前功率基线，在线阶段每收到一个完整 1 s 窗口的实际能耗后，用二维 RLS 修正后续未执行路线。测试集只在 TCN、RLS 参数和区间倍率冻结后使用。
+每个机型使用相同的4.1 TCN结构和训练预算，分别输出任务前TCN结果和完整反馈窗后的在线RLS结果。在线阶段每收到一个完整1 s窗口的实测能耗，更新RLS及残差统计，重新计算整段未执行任务的终值能耗区间。
 
-## 数据来源与输出
+## 四机数据集
 
-默认数据根目录为：
+默认数据目录为 `D:/Python-files/Energy-prediction/data/dji_matrice_100_data/4.1-four-uav/processed/`。原始源为DJI的 `Source/Data_Collected_with_Package_etc/raw/12683453.zip::flights.csv` 和AMOVFLY的 `sourse/{scene}/{scene}/*.csv`。prepare直接读取原始源，不依赖其他实验的加工表或权重。
 
-```text
-D:/Python-files/Energy-prediction/data/dji_matrice_100_data
-```
-
-原始数据由 [`prepare_data.py`](./prepare_data.py) 直接读取：
-
-```text
-Source/Data_Collected_with_Package_etc/raw/12683453.zip::flights.csv
-```
-
-加工结果写入 `D:/Python-files/Energy-prediction/data/dji_matrice_100_data/4.1-planned-sma/processed/`：
-
-| 文件 | 用途 |
+| 文件 | 内容 |
 | --- | --- |
-| `planning_energy_features_4.1.csv` | 全部 200 个 flight 的 0.2 s 加工表 |
-| `train_4.1.csv` | 124 个完整 flight 的训练集 |
-| `val_4.1.csv` | 29 个完整 flight 的验证集 |
-| `test_4.1.csv` | 47 个完整 flight 的测试集 |
-| `feature_metadata_4.1.json` | 10 维顺序、单位、来源、目标和接口禁用项 |
-| `feature_analysis_4.1.csv` | 输入与监督字段的数值统计和选用理由 |
-| `dataset_summary_4.1.json` | 数据规模、状态组合和一致性检查 |
-| `resample_map_4.1.csv` | 新时间点与原始时间范围的审计映射 |
+| `all_4.1.csv` | 四架无人机的完整合并表，保留uav_type和源文件追踪 |
+| `train_4.1.csv`、`val_4.1.csv`、`test_4.1.csv` | 每张表均包含四种机型，按完整flight和同时飞行组隔离 |
+| `feature_metadata_4.1.json` | 14维模型字段、机型映射与输入边界 |
+| `dataset_summary_4.1.json` | 逐机型分区规模、拒收原因、SHA-256和一致性检查 |
+| `amovfly_source_audit.csv` | 接受文件的样本清洗、源指纹和能量守恒记录 |
 
-每行数据分为三类：
+当前加工表含944,079行、452个完整flight，其中DJI 200个、AMOVFLY 252个。AMOVFLY的277个源文件中252个通过有效样本和长断点检查。所有完整flight及同时飞行关联组不跨分区。AMOVFLY最后不足0.2 s的区间能量保留，并换算为0.2 s等效功率；任务轴最长延长不足0.2 s，不改变总能量。最大任务能量守恒相对误差约为3.76×10⁻¹⁴%。
 
-- 模型输入：下表 10 维，训练、验证、测试和任务接口顺序完全相同。
-- 监督目标：`power_w`、`energy_interval_wh`，不进入 TCN 输入。
-- 追踪审计：`flight`、`route`、`split`、`split_role`、`time`、`dt_seconds`、状态标注方法、质量标记和能耗守恒字段。
+DJI沿用原4.1的完整flight条件留出；AMOVFLY按完整flight与同时飞行组做70%/15%/15%拆分。验证组固定区分selection/calibration，前者选择权重与RLS参数，后者校准区间。测试数据不参与选择或校准。
 
-## 十五维模型输入
+## 模型输入与结构
 
-| 维度 | 字段 | 单位 | 含义 | 任务前来源 |
-| ---: | --- | --- | --- | --- |
-| 1 | `time_s` | s | 当前 flight 开始后的相对时间 | 规划时间轴 |
-| 2 | `task_duration_s` | s | 完整任务计划时长 | 规划轨迹末时刻 |
-| 3 | `position_x_m` | m | 局部坐标 x 位置 | 轨迹规划器 |
-| 4 | `position_y_m` | m | 局部坐标 y 位置 | 轨迹规划器 |
-| 5 | `position_z_m` | m | 局部坐标 z 位置 | 轨迹规划器 |
-| 6 | `wind_speed` | m/s | 风速 | 风场预报 |
-| 7 | `wind_angle` | rad | 风向角 | 风场预报 |
-| 8 | `payload_g` | g | 任务有效载荷 | 调度器任务信息 |
-| 9 | `uav_type` | 整数 | 机型编码，本数据集为 0 | 任务机型配置 |
-| 10 | `planned` | 0/1/2 | 停机/原地启动/飞行 | 飞控任务状态或离线阈值标注 |
-| 11–15 | `position_x_m_sma` 等五列 | 原字段单位 | 位置三轴、风速和风向的因果 SMA | 当前及历史输入 |
+| 输入 | 字段 | 单位 |
+| --- | --- | --- |
+| 基础9维 | time_s、task_duration_s、position_x_m、position_y_m、position_z_m、wind_speed、wind_angle、payload_g、planned | s、s、m、m、m、m/s、rad、g、0/1/2 |
+| SMA 5维 | position_x_m_sma、position_y_m_sma、position_z_m_sma、wind_speed_sma、wind_angle_sma | 对应基础字段单位 |
+| 路由字段 | uav_type，仅选择对应模型，不进入模型 | 1/2/3/4 |
 
-`planned` 使用 0、1、2 三态编码：
+planned=0/1/2分别表示停机、仅电机运行、飞行。SMA在同一flight内使用当前与历史记录计算，风角采用正余弦圆均值；不会跨flight计算。flight、route、group_id、实测功率和能量不进入网络。
 
-$$
-planned_t \in \{0,1,2\}
-$$
+四模型均使用PlanningTCN：两个残差块，通道(32,32)，每块两次核3因果卷积、GroupNorm、SiLU、Dropout(0.05)，残差相加后ReLU；膨胀率1/2，最后时刻接32→32→1预测头。输入从原15维改为14维，其余结构保持一致。每机独立搜索8个TCN时间窗（0.6/1/2/3/4/5/8/10 s）×4个SMA窗口（1/2/5/10 s），32组各20轮，再使用本机最优组合正式训练80轮。AdamW学习率3e-4、权衰减1e-4、batch2048，标准化功率SmoothL1，梯度范数裁剪2，保存selection损失最低权重。四模型的权重、scaler、RLS状态和校准倍率独立。
+
+选窗分数为1 s能耗WAPE + 0.2×功率WAPE + 0.5×完整flight能耗WAPE，只使用selection数据。每个候选训练20轮后，以其最低selection SmoothL1权重计算分数；最优组合重新初始化正式训练80轮。任务接口自动读取该模型scaler内选定的SMA步数。
+
+监督能量为：
+
+$$E_i=P_i\frac{\Delta t}{3600}$$
 
 其中：
 
-$t$：任务离散时刻。
+$E_i$：第$i$个区间能量，Wh。
 
-$planned_t$：时刻 $t$ 的合并计划状态，0 表示停机，1 表示原地启动，2 表示飞行。
+$P_i$：该区间监督功率，W。
 
-## 数据处理
+$\Delta t$：固定0.2 s离散步长。
 
-[`data_utils.py`](./data_utils.py) 和独立入口 [`prepare_data.py`](./prepare_data.py) 执行以下处理：
+## RLS在线区间
 
-1. 从 Source 压缩包读取指定字段，排除 A1、A2、A3 地面辅助路线。
-2. 按 `flight` 和真实 `time` 稳定排序，对相同 flight 内的重复时刻保留最后一条。
-3. 每个 flight 独立换算任务起点局部 ENU 位置和 ENU 风分量，禁止跨 flight 差分。
-4. 将原始记录重采样到固定 0.2 s 网格。
-5. 原始功率达到 100 W 的首末证据间标记为电机运行阶段；相对起点水平位移达到 1 m 或垂直位移绝对值达到 0.5 m 的首末证据间标记为离地阶段。
-6. 对状态执行二值检查和逻辑约束，再按 flight 校准重采样功率，使区间能耗总和与原始真实时间梯形积分一致。
-7. 按完整 flight 划分数据。R2、R3、R4、R7，以及高风速、大载荷或超长任务条件进入强制留出测试集；其余 flight 在路线内随机划分。
+点预测以完整1 s窗口估计偏置与缩放。实测能量到达后，使用更新前预测计算创新残差；同时更新残差均值、指数移动方差和相邻残差协方差。任务区间合成RLS参数方差、独立窗口残差方差、正相关残差项和持续同向偏差项，再加已耗实测能量，得到整任务最终总能耗上下界。
 
-单步监督能耗为：
-
-$$
-E_i = \frac{P_i\Delta t}{3600}
-$$
-
-其中：
-
-$E_i$：第 $i$ 个 0.2 s 区间的能耗，单位 Wh。
-
-$P_i$：第 $i$ 个区间的监督功率，单位 W。
-
-$\Delta t$：固定采样周期，取 0.2 s。
-
-当前加工数据共 188,790 行、200 个 flight，无 NaN、Inf 和重复 flight/time。逐 flight 重采样能耗最大相对误差为 $3.76\times10^{-14}\%$，低于 0.1% 容差。
-
-## 任务前接口
-
-[`task_api.py`](./task_api.py) 的外部表只允许 `task_id` 和固定 10 维字段。`dt_seconds` 在内部按 0.2 s 生成，不由调用方提供。接口检查：
-
-- `time_s` 从 0 开始并严格按 0.2 s 递增；
-- 同一任务的 `task_duration_s` 保持一致并覆盖完整时间轴；
-- 载荷非负，所有数值有限；
-- 两个状态字段为二值且满足离地状态不大于电机状态；
-- 任何额外字段都会被拒绝，防止监督标签或实飞观测混入部署输入。
-
-demo 输入由 [`main.py`](./main.py) 直接构造位置轨迹、风场和计划状态，不生成实飞运动量或姿态字段。正式接口预测示例：
-
-```python
-from config import build_config
-from task_api import predict_task_before
-
-cfg = build_config()
-prediction, summary = predict_task_before(task_dataframe, cfg)
-```
-
-## 模型与在线修正
-
-TCN 使用因果卷积，仅访问当前及历史任务前输入。TCN 时间窗与 SMA 时间窗分别搜索 8 和 4 个候选组合，在验证集比较时间步功率、1 s 窗口能耗和 flight 总能耗后，当前选择 TCN 2 s（10 步）与 SMA 5 s（25 步）。网络通道为 `(32, 32)`，卷积核为 3，dropout 为 0.05；AdamW 学习率为 $3\times10^{-4}$，正式训练 80 轮。
-
-RLS 以完整 1 s 窗口为更新单位，估计偏置与缩放系数：
-
-$$
-\hat{E}_k = \theta_{0,k} + \theta_{1,k}E_{\mathrm{TCN},k}
-$$
-
-其中：
-
-$\hat{E}_k$：第 $k$ 个窗口经 RLS 修正后的能耗。
-
-$\theta_{0,k}$：第 $k$ 次更新后的窗口偏置。
-
-$\theta_{1,k}$：第 $k$ 次更新后的 TCN 能耗缩放系数。
-
-$E_{\mathrm{TCN},k}$：第 $k$ 个窗口的 TCN 基线能耗。
-
-验证集搜索 49 组参数后，当前遗忘因子为 0.93，初始协方差为 1.0。截断尾窗计入任务能耗但不更新 RLS。
+突变偏差会立即扩大区间，稳定低残差及剩余任务缩短可使区间逐渐收缩。尾窗只计量不更新RLS，任务完成后区间收敛为实测总能量。完整公式、变量、更新顺序与量纲见[在线区间原理](./online_interval_method.md)。名义95%为经验预测区间，不是均值参数的置信区间；少量校准flight及分布变化不支持严格覆盖保证。
 
 ## 运行方法
 
-环境依赖见 [`requirements.txt`](./requirements.txt)。已有依赖和 CUDA 环境下可直接运行：
+依赖见[requirements.txt](./requirements.txt)。当前训练与推理要求CUDA，不自动安装依赖。在仓库根目录运行：
 
 ```powershell
-# 仅从Source重建4.1数据
-python 4.1/prepare_data.py --force
+# 完整四机流程：每机32组×20轮搜索，再80轮正式训练和完整评估展示
+python 4.1/main.py all --device cuda --force-prepare
 
-# 依次执行完整流程
+# 分阶段运行，默认处理四架无人机
 python 4.1/main.py prepare --force-prepare
 python 4.1/main.py tune-tcn --device cuda
 python 4.1/main.py train --device cuda
 python 4.1/main.py tune-rls --device cuda
 python 4.1/main.py evaluate --device cuda
-python 4.1/main.py task-demo --device cuda
-python 4.1/main.py online-demo --device cuda
 python 4.1/main.py visualize --device cuda
+python 4.1/main.py report
 
-# 一条命令清理并重建所有运行产物
-python 4.1/main.py all --device cuda --force-prepare
+# 只重跑无人机2
+python 4.1/main.py all --uav 2 --device cuda
 
-# 单元测试
+# 独立准备入口、接口演示与测试
+python 4.1/prepare_data.py --force
+python 4.1/main.py task-demo --uav 2 --device cuda
+python 4.1/main.py online-demo --uav 2 --device cuda
 python -m unittest discover -s 4.1/tests -v
 ```
 
-## 目录与文件职责
+任务接口保留task_id及基础10列，其中uav_type只用于匹配模型。数据表给出机型编码，模型张量排除该列：
+
+```python
+from config import build_uav_config
+from task_api import predict_task_before, OnlineTaskSession
+
+cfg = build_uav_config(2)
+prediction, summary = predict_task_before(task_dataframe, cfg)
+session = OnlineTaskSession(task_dataframe, cfg)
+remaining, online = session.update(0, actual_energy_wh=measured_window_energy)
+# 继续逐完整窗口update；末尾不足1 s时调用finish_tail(tail_energy_wh)。
+```
+
+## 目录职责
 
 | 文件 | 职责 |
 | --- | --- |
-| [`config.py`](./config.py) | 集中管理 Source、4.1 数据、模型和输出路径及超参数 |
-| [`prepare_data.py`](./prepare_data.py) | 可独立运行的数据处理入口 |
-| [`data_utils.py`](./data_utils.py) | 排序去重、重采样、状态标注、切分和一致性检查 |
-| [`model.py`](./model.py) | 因果 TCN 与二维动态 RLS |
-| [`train.py`](./train.py) | scaler、时间窗搜索、正式训练、不确定性和 RLS 调参 |
-| [`evaluate.py`](./evaluate.py) | 测试集评价、分层统计、区间与在线轨迹审计 |
-| [`task_api.py`](./task_api.py) | 严格任务前接口和飞行中剩余路线修正 |
-| [`visualize.py`](./visualize.py) | 只读取 4.1 加工数据、预测和统计生成图形 |
-| [`report.py`](./report.py) | 根据当前结构化结果重建 `out/outreadme.md` |
-| [`main.py`](./main.py) | 统一命令行调度 |
-| [`tests/test_4_1_contract.py`](./tests/test_4_1_contract.py) | 10 维、状态、数据和模型产物契约测试 |
+| [config.py](./config.py) | 两类源、合并数据、四机模型与输出路径；build_uav_config生成单机配置 |
+| [multi_uav.py](./multi_uav.py) | 合并数据、机型筛选调度、RLS回放与独立校准、四机图表和报告 |
+| [data_utils.py](./data_utils.py) | 4.1基础字段、DJI原始处理和因果SMA；14维模型输入排除uav_type |
+| [model.py](./model.py) | PlanningTCN与带偏差/相关项的DynamicEnergyRLS |
+| [train.py](./train.py) | 按uav_id筛选同表数据，单机scaler、TCN训练与不确定性拟合 |
+| [rich_outputs.py](./rich_outputs.py) | 每机完整SVG/GIF/交互路线、逐机分析与产物目录；正式与详细评估一致性校验 |
+| [task_api.py](./task_api.py) | 严格任务前字段检查、机型匹配和在线剩余任务重算 |
+| [main.py](./main.py) | 统一四机命令行入口 |
+| [prepare_data.py](./prepare_data.py) | 独立原始源准备入口 |
+| [tests](./tests) | 14维契约、模型身份、数据守恒、未来观测隔离和动态区间测试 |
 
-模型文件保存在 `D:/Python-files/Energy-prediction/model/4.1-planned-sma/`，运行结果保存在 `4.1/out/4.1-planned-sma/`。外部加工数据只保存在 D 盘 `4.1-planned-sma/processed/`，绘图不回读 Source 或其他版本目录。
+模型与scaler位于 `D:/Python-files/Energy-prediction/model/4.1-four-uav/uav1` 至 `uav4`。训练日志、预测、RLS校准和可视化位于 `4.1/out/4.1-four-uav/uav1` 至 `uav4`。四机总报告为[当前输出报告](./out/4.1-four-uav/outreadme.md)，每机另有`uavN/outreadme.md`与机器可读产物目录。大CSV和权重只保留本地，轻量摘要和可视化可纳入版本控制。旧单机4.1和4.1-planned-sma加工数据、权重及运行产物已清除，旧代码仍可通过Git查看。
 
-## 当前结果边界
+每机展示包括训练与32组联合搜索、整体误差、分层、散点及残差、任务时序、RLS参数、动态整任务区间、合成接口示例，以及8套路线的SVG/GIF/独立HTML。AMOV仅5个场景，通过同场景的其他真实flight补足8套，不虚构新场景；路线摘要保留真实场景与数据分区。GIF保留原版高清尺寸、至多120帧与8fps，逐帧调色板转换降低缓存占用。正式`evaluation_4.1.json`不被丰富图表所用的`rich_evaluation_4.1.json`覆盖，四项点误差必须一致。
 
-正式测试集含 47 个 flight。TCN 时间步功率 WAPE 为 10.200%，TCN flight 总能耗 WAPE 为 3.124%；1 s 在线 RLS 后，时间步功率 WAPE 为 9.482%，flight 总能耗 WAPE 为 0.932%。
+## 结果与限制
 
-点预测优于任务级区间校准。当前名义 95% 的 flight 区间覆盖率为 80.851%，超长任务组为 33.333%，单个未见大载荷 flight 的覆盖率为 0%。这些分组样本量较小，但结果说明任务前区间不能当作已充分校准的安全保证。完整指标、逐图数据源和局限见 [`out/4.1-planned-sma/outreadme.md`](./out/4.1-planned-sma/outreadme.md)。
+四架无人机的实测结果、阶段区间覆盖率和逐机图表统一从[当前输出报告](./out/4.1-four-uav/outreadme.md)读取。RLS任务能量WAPE为窗口观测前预测的能量之和；“已耗实测+剩余预测”的动态终值区间另行评价，二者不能混用。
+
+历史位置、风场和由功率阈值标注的状态来自实飞代理，结果属于给定轨迹回放，不能直接等同于独立计划轨迹与预报风场下的部署测试。不同机型样本量、载荷和场景分布不均，需结合flight数量、平均区间宽度与区间评分解释结果。
+
+## 上一版对照与清理
+
+完整对照见[模型、搜索与训练设置差异](./comparison_previous.md)。比较基线为提交 `5a6dced` 的4.1单机版。当前CLI的all和tune-tcn均为各机完整32组×20轮联合搜索；正式训练每模型80轮。此前四机固定2 s/5 s的运行仅作为历史记录，本轮重跑结果替代其指标与图表；候选完成情况以当前搜索表为准。
+
+旧版已经会根据残差动态更新任务区间；当前增加相关与持续偏差风险项，并将5折校准改为独立calibration flight校准。删除前保存的[轻量对照证据](./out/4.1-four-uav/comparison_evidence_4.1.json)和[旧产物清理清单](./out/4.1-four-uav/legacy_cleanup_4.1.json)可供复核。
 
 ## 文档分工
 
-- 本文件保存稳定接口、数据规则、目录和运行方法。
-- [`improve.md`](./improve.md) 记录 4.1 的工程变更和验证证据。
-- [`out/4.1-planned-sma/outreadme.md`](./out/4.1-planned-sma/outreadme.md) 与当前结果目录同步，保存算法细节、正式指标和每张 SVG/GIF 的图解。
+- 本文件保存四机稳定接口、目录、命令、输入边界和结构。
+- [online_interval_method.md](./online_interval_method.md)给出整任务在线区间的数学原理、反馈顺序、校准和限制。
+- [comparison_previous.md](./comparison_previous.md)列出相对上一版的模型、搜索、训练与校准差异。
+- [improve.md](./improve.md)按日期追加工程变更与验证证据。
+- [out/4.1-four-uav/outreadme.md](./out/4.1-four-uav/outreadme.md)根据当前结构化产物生成四机指标、逐机图解和产物清单。

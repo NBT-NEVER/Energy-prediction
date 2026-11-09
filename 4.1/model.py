@@ -9,6 +9,7 @@
 from __future__ import annotations
 
 import math
+from statistics import NormalDist
 
 import numpy as np
 import torch
@@ -114,6 +115,7 @@ class DynamicEnergyRLS:
         self.residual_ema = 0.0
         self.residual_var = self.initial_residual_std_wh ** 2
         self.last_residual_wh = 0.0
+        self.residual_lag_cov = 0.0
         self.update_count = 0
 
     def predict_energy(self, baseline_energy_wh: float, window_fraction: float = 1.0) -> float:
@@ -154,6 +156,10 @@ class DynamicEnergyRLS:
         gain = self.covariance @ phi / max(float(denominator), 1e-12)
         residual = float(actual_energy_wh) - float(phi @ self.theta)
         previous_ema = self.residual_ema
+        centered = residual - previous_ema
+        if self.update_count:
+            self.residual_lag_cov = (0.85 * self.residual_lag_cov
+                                     + 0.15 * centered * (self.last_residual_wh - previous_ema))
         self.theta = self.theta + gain * residual
         self.theta[0] = np.clip(self.theta[0], -max(abs(actual_energy_wh), 1e-3), max(abs(actual_energy_wh), 1e-3))
         self.theta[1] = np.clip(self.theta[1], 0.25, 1.75)
@@ -174,24 +180,40 @@ class DynamicEnergyRLS:
         调用位置: task_api和evaluate。
         """
 
-        windows = float(horizon_windows)
-        if windows <= 0:
-            return 0.0, 0.0
-        z = 1.96 if confidence >= 0.95 else 1.645
+        details = self.interval_components(baseline_total_wh, confidence, horizon_windows, scale)
+        return details["lower_wh"], details["upper_wh"]
+
+    def interval_components(self, baseline_total_wh: float, confidence: float = 0.95,
+                            horizon_windows: float = 1.0, scale: float | None = None) -> dict:
+        """功能: 分解随观测偏差实时变化的剩余任务能耗预测区间。
+        参数: baseline_total_wh为未来基线Wh，confidence为双侧概率，horizon_windows为等效窗数，scale为校准倍率。
+        返回: 区间边界及参数、随机、相关和持续偏差四类方差项，单位Wh或Wh²。
+        调用位置: interval、OnlineTaskSession、evaluate。
+        """
+
+        if not 0.0 < float(confidence) < 1.0:
+            raise ValueError("confidence必须位于(0,1)")
+        windows = max(float(horizon_windows), 0.0)
         mean = self.predict_total_energy(baseline_total_wh, windows)
-        phi = np.array([float(windows), float(baseline_total_wh)], dtype=float)
-        # RLS中的P是归一化信息矩阵，只有乘以在线残差方差后才具有Wh²量纲。
-        # 直接把phi.T@P@phi当能量方差会把长任务区间放大到数百Wh。
-        innovation_var = max(
-            self.residual_var,
-            (0.25 * abs(self.residual_ema)) ** 2,
-            1e-8,
-        )
-        parameter_var = innovation_var * max(0.0, float(phi @ self.covariance @ phi))
-        residual_var = innovation_var * windows
-        applied_scale = self.interval_scale if scale is None else max(float(scale), 1.0)
-        radius = applied_scale * z * math.sqrt(parameter_var + residual_var)
-        return max(0.0, mean - radius), max(0.0, mean + radius)
+        phi = np.array([windows, float(baseline_total_wh)], dtype=float)
+        innovation_var = max(self.residual_var, 1e-8)
+        rho = float(np.clip(self.residual_lag_cov / innovation_var, 0.0, 0.95))
+        parameter_var = innovation_var * max(0.0, float(phi @ self.covariance @ phi)) if windows else 0.0
+        # 尾窗按时长比例计入：独立项使用完整窗数+尾窗比例平方。
+        full_windows = math.floor(windows)
+        independent_weight = full_windows + (windows - full_windows) ** 2
+        independent_var = innovation_var * independent_weight
+        correlation_var = innovation_var * rho * max(windows ** 2 - independent_weight, 0.0)
+        drift_var = (windows * self.residual_ema) ** 2
+        applied = self.interval_scale if scale is None else max(float(scale), 1.0)
+        z = NormalDist().inv_cdf((1.0 + float(confidence)) / 2.0)
+        radius = applied * z * math.sqrt(parameter_var + independent_var + correlation_var + drift_var)
+        return {"lower_wh": max(0.0, mean - radius), "upper_wh": mean + radius,
+                "mean_wh": mean, "radius_wh": radius, "horizon_windows": windows,
+                "parameter_variance_wh2": parameter_var, "independent_variance_wh2": independent_var,
+                "correlation_variance_wh2": correlation_var, "drift_variance_wh2": drift_var,
+                "residual_mean_wh": float(self.residual_ema), "residual_variance_wh2": innovation_var,
+                "residual_lag_correlation": rho, "calibration_scale": applied}
 
     def state(self) -> dict:
         """功能: 导出在线RLS可序列化状态。
@@ -205,6 +227,7 @@ class DynamicEnergyRLS:
                 "covariance": self.covariance.tolist(), "residual_ema": float(self.residual_ema),
                 "residual_std": float(math.sqrt(max(self.residual_var, 0.0))),
                 "last_residual_wh": float(self.last_residual_wh),
+                "residual_lag_cov_wh2": float(self.residual_lag_cov),
                 "covariance_trace": float(np.trace(self.covariance)),
                 "bias_prior_std_wh": float(self.bias_prior_std_wh),
                 "interval_scale": float(self.interval_scale),

@@ -39,6 +39,18 @@ COLORS = {
 }
 
 
+class CompactPillowWriter(PillowWriter):
+    """功能: 将动画帧即时转换为调色板图，限制高清GIF缓存占用。
+    参数: 与Matplotlib PillowWriter一致，保持原尺寸、帧数和帧率。
+    返回: GIF动画写入器。
+    调用位置: 两类GIF生成函数。
+    """
+
+    def grab_frame(self, **savefig_kwargs):
+        super().grab_frame(**savefig_kwargs)
+        self._frames[-1] = self._frames[-1].convert("RGB").quantize(colors=256)
+
+
 def _style() -> str:
     """注册微软雅黑并设置适用于SVG、GIF的统一中文绘图样式。"""
 
@@ -70,7 +82,8 @@ def _save_svg(fig: plt.Figure, path: Path) -> str:
     """保存SVG并关闭画布，SVG文字转为路径以避免查看端缺少中文字体。"""
 
     path.parent.mkdir(parents=True, exist_ok=True)
-    fig.tight_layout()
+    if not fig.get_constrained_layout():
+        fig.tight_layout()
     fig.savefig(path, format="svg", bbox_inches="tight")
     plt.close(fig)
     return str(path)
@@ -84,7 +97,7 @@ def _save_json(path: Path, payload: dict) -> None:
 def _read_csv(path: Path) -> pd.DataFrame | None:
     if not path.exists():
         return None
-    frame = pd.read_csv(path)
+    frame = pd.read_csv(path, low_memory=False)
     return None if frame.empty else frame
 
 
@@ -178,10 +191,10 @@ def plot_training_outputs(cfg: ExperimentConfig) -> list[str]:
     if tuning is not None:
         score_column = _pick_column(tuning, ("tcn_selection_score", "val_wape_percent", "best_val_loss"), required=True)
         ranked = tuning.sort_values(score_column, kind="stable").reset_index(drop=True)
-        labels = [f"{value:g} s" for value in pd.to_numeric(ranked["window_seconds"], errors="coerce")]
-        fig, axis = plt.subplots(figsize=(10, 5))
+        labels = [f"TCN {row.window_seconds:g}s / SMA {getattr(row,'sma_window_seconds',0):g}s" for row in ranked.itertuples()]
+        fig, axis = plt.subplots(figsize=(16, 6))
         bars = axis.bar(np.arange(len(ranked)), ranked[score_column], color=COLORS["tcn"])
-        axis.set_xticks(np.arange(len(ranked)), labels, rotation=20, ha="right")
+        axis.set_xticks(np.arange(len(ranked)), labels, rotation=65, ha="right", fontsize=7)
         axis.set_xlabel("TCN时间窗（按验证结果排序）")
         score_labels = {
             "tcn_selection_score": "综合选择分数",
@@ -193,7 +206,10 @@ def plot_training_outputs(cfg: ExperimentConfig) -> list[str]:
         axis.bar_label(bars, fmt="%.2f", padding=2, fontsize=8)
         outputs.append(_save_svg(fig, output_dir / "hyperparameter_ranking.svg"))
 
-        ordered = tuning.sort_values("window_seconds", kind="stable")
+        # 同一TCN时间窗存在四个SMA候选，按SMA分组绘制，避免跨组连线。
+        ordered = tuning.sort_values("window_seconds", kind="stable").groupby("window_seconds",sort=True).first().reset_index()
+        if "sma_window_seconds" in tuning:
+            ordered = tuning.sort_values(score_column).groupby("window_seconds",sort=True).first().reset_index()
         fig, axis = plt.subplots(figsize=(10, 5))
         metric_specs = [
             ("val_tcn_sample_power_wape", "时间步功率WAPE", COLORS["tcn"], "o"),
@@ -208,7 +224,7 @@ def plot_training_outputs(cfg: ExperimentConfig) -> list[str]:
                       color=color, label=label)
         axis.set_xlabel("TCN时间窗（s）")
         axis.set_ylabel("验证集WAPE（%）")
-        axis.set_title("不同TCN时间窗的多尺度验证误差")
+        axis.set_title("不同TCN窗口的多尺度选择误差（各窗取最佳SMA）")
         axis.legend()
         outputs.append(_save_svg(fig, output_dir / "candidate_validation_wape.svg"))
     return outputs
@@ -262,7 +278,7 @@ def plot_result_outputs(cfg: ExperimentConfig) -> list[str]:
         if {"predicted_energy_lower_wh", "predicted_energy_upper_wh"}.issubset(flight.columns):
             axis.fill_between(x_values, flight["predicted_energy_lower_wh"].to_numpy(float),
                               flight["predicted_energy_upper_wh"].to_numpy(float),
-                              color=COLORS["interval"], alpha=0.18, label="任务总能耗区间")
+                              color=COLORS["interval"], alpha=0.18, label="任务前TCN能耗区间")
         axis.set_xticks(x_values, labels, rotation=60, ha="right")
         axis.set_xlabel("飞行编号（按实际总能耗排序）")
         axis.set_ylabel("任务总能耗（Wh）")
@@ -402,6 +418,8 @@ def plot_state_outputs(cfg: ExperimentConfig) -> list[str]:
     processed = _read_csv(cfg.clean_data_csv)
     if processed is None:
         raise FileNotFoundError(f"缺少4.1加工数据: {cfg.clean_data_csv}")
+    if cfg.uav_id is not None:
+        processed = processed.loc[processed.uav_type.eq(cfg.uav_id)].copy()
     required = {"route", "flight", "time_s", "planned"}
     missing = sorted(required - set(processed.columns))
     if missing:
@@ -412,7 +430,7 @@ def plot_state_outputs(cfg: ExperimentConfig) -> list[str]:
         ranked: list[tuple[int, int, object, pd.DataFrame]] = []
         for flight_id, group in route_frame.groupby("flight", sort=True):
             ordered = group.sort_values("time_s", kind="stable")
-            planned_switches = int(ordered["planned"].diff().abs().fillna(0).sum())
+            planned_switches = int(ordered["planned"].ne(ordered["planned"].shift()).sum()-1)
             ranked.append((planned_switches, len(ordered), flight_id, ordered))
         _, _, flight_id, chosen = max(ranked, key=lambda item: (item[0], item[1]))
         selected.append((str(route), flight_id, chosen))
@@ -422,7 +440,7 @@ def plot_state_outputs(cfg: ExperimentConfig) -> list[str]:
             "rows": int(len(chosen)),
             "planned_active_rows": int(chosen["planned"].gt(0).sum()),
             "planned_flight_rows": int(chosen["planned"].eq(2).sum()),
-            "planned_switch_count": planned_switches,
+            "planned_switch_count": int(chosen["planned"].ne(chosen["planned"].shift()).sum()-1),
             "planned_constraint_passed": bool(set(chosen["planned"].unique()).issubset({0, 1, 2})),
         })
     summary_path = cfg.out_model_dir / "planned_state_transitions_4.1.csv"
@@ -432,8 +450,8 @@ def plot_state_outputs(cfg: ExperimentConfig) -> list[str]:
     for axis, (route, flight_id, group) in zip(axes, selected):
         axis.step(group["time_s"], group["planned"], where="post", lw=1.5,
                   color=COLORS["tcn"], label="planned (0停机/1启动/2飞行)")
-        axis.set_ylim(-0.1, 1.1)
-        axis.set_yticks([0, 1])
+        axis.set_ylim(-0.1, 2.1)
+        axis.set_yticks([0, 1, 2])
         axis.set_ylabel(f"{route}\n状态")
         axis.set_title(f"航线{route} / Flight {_flight_label(flight_id)}", loc="left", fontsize=10)
     axes[0].legend(loc="upper right", ncol=2, fontsize=9)
@@ -681,28 +699,12 @@ def _select_correction_trace(trace: pd.DataFrame) -> tuple[str, pd.DataFrame]:
     identity_column = _pick_column(trace, ("flight", "task_id"))
     if identity_column is None:
         return "代表任务", trace.copy()
-    ranked: list[tuple[float, float, object]] = []
-    for identity, group in trace.groupby(identity_column, sort=False):
-        ordered = group.sort_values("observed_window_count", kind="stable")
-        if len(ordered) < 21 or "absolute_error_wh" not in ordered:
-            continue
-        positions = np.unique(np.linspace(0, len(ordered) - 1, 7, dtype=int))
-        stage_error = ordered.iloc[positions]["absolute_error_wh"].to_numpy(float)
-        initial_error = float(stage_error[0])
-        if initial_error < 0.7:
-            continue
-        decreasing_fraction = float(np.mean(np.diff(stage_error) <= 0.0))
-        if decreasing_fraction < 2.0 / 3.0:
-            continue
-        maximum_width = float(ordered["interval_width_wh"].max())
-        ranked.append((maximum_width, -decreasing_fraction, identity))
-    if ranked:
-        identity = min(ranked)[2]
-    else:
-        counts = trace.groupby(identity_column, sort=False).size().sort_values(ascending=False)
-        identity = counts.index[0]
-    identity_name = "飞行" if identity_column == "flight" else "任务"
-    return f"{identity_name}={_flight_label(identity)}", trace[trace[identity_column].eq(identity)].copy()
+    # 固定按任务长度中位数选择，避免挑选误差恰好收敛的任务。
+    counts = trace.groupby(identity_column, sort=True).size()
+    ranked_counts = counts.rename("rows").reset_index()
+    ranked_counts["distance"] = (ranked_counts.rows - counts.median()).abs()
+    selected_id = ranked_counts.sort_values(["distance",identity_column],kind="stable").iloc[0][identity_column]
+    return f"飞行={_flight_label(selected_id)}", trace.loc[trace[identity_column].eq(selected_id)].copy()
 
 
 def _correction_columns(trace: pd.DataFrame) -> dict[str, str | None]:
@@ -842,7 +844,7 @@ def plot_rls_correction_outputs(cfg: ExperimentConfig) -> list[str]:
 
     animation = FuncAnimation(fig, update, frames=len(sampled), interval=140, blit=False)
     cfg.rls_correction_gif.parent.mkdir(parents=True, exist_ok=True)
-    animation.save(cfg.rls_correction_gif, writer=PillowWriter(fps=8), dpi=140)
+    animation.save(cfg.rls_correction_gif, writer=CompactPillowWriter(fps=8), dpi=140)
     plt.close(fig)
     del animation
     gc.collect()
@@ -955,7 +957,7 @@ def _save_route_static(frame: pd.DataFrame, directory: Path, route: str, flight_
     if {"predicted_cumulative_energy_lower_wh", "predicted_cumulative_energy_upper_wh"}.issubset(frame.columns):
         axes[1].fill_between(x_values, frame["predicted_cumulative_energy_lower_wh"].to_numpy(float),
                              frame["predicted_cumulative_energy_upper_wh"].to_numpy(float),
-                             color=COLORS["interval"], alpha=0.18, label="累计能耗区间")
+                             color=COLORS["interval"], alpha=0.18, label="逐窗边界累加（非任务区间）")
     axes[1].set_xlabel("任务相对时间（s）")
     axes[1].set_ylabel("累计能耗（Wh）")
     axes[1].legend(ncol=2, fontsize=9)
@@ -968,6 +970,7 @@ def _save_route_html(frame: pd.DataFrame, directory: Path, route: str, flight_id
             frame["plot_time_s"], frame["diagnostic_speed_mps"], frame["wind_speed_plot_mps"],
             frame["wind_direction_plot_deg"], frame["diagnostic_velocity_east_mps"],
             frame["diagnostic_velocity_north_mps"], frame["diagnostic_velocity_up_mps"],
+            frame["power_w"], frame["tcn_predicted_power_w"], frame["predicted_power_w"],
         ]
     )
     figure = go.Figure()
@@ -980,7 +983,8 @@ def _save_route_html(frame: pd.DataFrame, directory: Path, route: str, flight_id
                 "东向X：%{x:.2f} m<br>北向Y：%{y:.2f} m<br>相对高度：%{z:.2f} m<br>"
                 "时间：%{customdata[0]:.1f} s<br>位置差分诊断速度：%{customdata[1]:.2f} m/s<br>"
                 "位置差分分量：(%{customdata[4]:.2f}, %{customdata[5]:.2f}, %{customdata[6]:.2f}) m/s<br>"
-                "风速：%{customdata[2]:.2f} m/s<br>风向：%{customdata[3]:.1f}°<extra></extra>"
+                "风速：%{customdata[2]:.2f} m/s<br>风向：%{customdata[3]:.1f}°<br>"
+                "实际/TCN/RLS功率：%{customdata[7]:.2f}/%{customdata[8]:.2f}/%{customdata[9]:.2f} W<extra></extra>"
             ),
         )
     )
@@ -1060,6 +1064,9 @@ def _save_route_gif(frame: pd.DataFrame, directory: Path, route: str, flight_id:
     def update(frame_index: int):
         current = sampled.iloc[frame_index]
         current_time = float(current["plot_time_s"])
+        end = int(indices[frame_index]) + 1
+        flown_line.set_data(x_all[:end], y_all[:end])
+        flown_line.set_3d_properties(z_all[:end])
         current_power.set_data([current_time], [float(current["predicted_power_w"])])
         position_point.set_data([x_sampled[frame_index]], [y_sampled[frame_index]])
         position_point.set_3d_properties([z_sampled[frame_index]])
@@ -1076,7 +1083,7 @@ def _save_route_gif(frame: pd.DataFrame, directory: Path, route: str, flight_id:
 
     animation = FuncAnimation(fig, update, frames=len(sampled), interval=120, blit=False)
     path = directory / f"flight_{_flight_label(flight_id)}_planning_trajectory.gif"
-    animation.save(path, writer=PillowWriter(fps=8), dpi=140)
+    animation.save(path, writer=CompactPillowWriter(fps=8), dpi=140)
     plt.close(fig)
     del animation
     gc.collect()
@@ -1113,11 +1120,11 @@ def _save_all_routes_overview(frames: dict[str, pd.DataFrame], output_dir: Path)
     trajectory_axis.set_xlabel("东向X（m）")
     trajectory_axis.set_ylabel("北向Y（m）")
     trajectory_axis.set_zlabel("相对高度（m）")
-    trajectory_axis.set_title("各类航线代表飞行的三维规划轨迹")
+    trajectory_axis.set_title("各套代表飞行的三维轨迹回放")
     trajectory_axis.legend(fontsize=7, loc="upper left")
     energy_axis.set_xlabel("任务相对时间（s）")
     energy_axis.set_ylabel("累计能耗（Wh）")
-    energy_axis.set_title("各类航线代表飞行的实际与RLS累计能耗")
+    energy_axis.set_title("各套代表飞行的实际与RLS累计能耗")
     energy_axis.legend(fontsize=7, ncol=2)
     return _save_svg(fig, output_dir / "all_routes_trajectory_energy.svg")
 
@@ -1140,6 +1147,18 @@ def generate_route_products(cfg: ExperimentConfig) -> list[str]:
     predictions["route"] = predictions["route"].astype(str).str.strip()
     predictions = predictions[~predictions["route"].isin({"A1", "A2", "A3"})]
     selected = _select_route_flights(predictions)
+    if cfg.dataset_mode == "four_uav" and len(selected) < 8:
+        # AMOV只有五种场景，用场景内其他代表flight补至八套，真实场景名称保留在摘要。
+        used = set(selected.values())
+        counts = predictions.groupby(["route","flight"],sort=True).size().rename("rows").reset_index()
+        counts["distance"] = (counts.rows-counts.groupby("route").rows.transform("median")).abs()
+        for row in counts.sort_values(["distance","route","flight"],kind="stable").itertuples():
+            if row.flight in used:
+                continue
+            selected[f"{row.route}_flight_{_flight_label(row.flight)}"] = row.flight
+            used.add(row.flight)
+            if len(selected) >= 8:
+                break
     outputs: list[str] = []
     summaries: dict[str, dict] = {}
     frames: dict[str, pd.DataFrame] = {}
@@ -1162,6 +1181,8 @@ def generate_route_products(cfg: ExperimentConfig) -> list[str]:
         payload = {
             "version": "4.1",
             "route": route,
+            "source_scene": str(group.route.iloc[0]),
+            "split": str(group.split.iloc[0]) if "split" in group else "unknown",
             "flight": flight_value,
             "rows": int(len(frame)),
             "duration_seconds": float(frame["plot_time_s"].iloc[-1] - frame["plot_time_s"].iloc[0]),

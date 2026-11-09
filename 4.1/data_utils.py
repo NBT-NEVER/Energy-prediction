@@ -3,7 +3,7 @@
 # 文件名: data_utils.py
 # 开发时间: 2026-09-17
 # 文件名: data_utils.py
-# 功能说明: 从Source压缩包构造实验4.1的10维任务前输入、监督目标和审计字段
+# 功能说明: 处理4.1原始DJI字段与因果SMA，区分基础输入、机型路由和监督审计列
 # 版本号：4.1
 
 from __future__ import annotations
@@ -50,7 +50,8 @@ BASE_FEATURE_COLUMNS = [
 ]
 SMA_SOURCE_COLUMNS = ["position_x_m", "position_y_m", "position_z_m", "wind_speed", "wind_angle"]
 SMA_FEATURE_COLUMNS = [f"{column}_sma" for column in SMA_SOURCE_COLUMNS]
-FEATURE_COLUMNS = BASE_FEATURE_COLUMNS + SMA_FEATURE_COLUMNS
+MODEL_BASE_FEATURE_COLUMNS = [column for column in BASE_FEATURE_COLUMNS if column != "uav_type"]
+FEATURE_COLUMNS = MODEL_BASE_FEATURE_COLUMNS + SMA_FEATURE_COLUMNS
 
 TARGET_COLUMNS = ["power_w", "energy_interval_wh"]
 AUDIT_COLUMNS = [
@@ -138,7 +139,7 @@ FIELD_METADATA = {
     },
     "uav_type": {
         "unit": "整数编码",
-        "meaning": "机型编码；本数据集固定为0",
+        "meaning": "路由和审计机型编码；合并表为1至4，不进入模型",
         "historical_source": "DJI Matrice 100",
         "runtime_source": "任务机型配置",
     },
@@ -402,9 +403,9 @@ def add_sma_features(frame: pd.DataFrame, window_steps: int) -> pd.DataFrame:
 
 
 def ensure_model_features(frame: pd.DataFrame, sma_window_steps: int) -> pd.DataFrame:
-    """功能: 根据指定SMA窗口生成完整15维模型输入表。
+    """功能: 根据指定SMA窗口生成排除机型编码的14维模型输入表。
     参数: frame为基础规划表，sma_window_steps为SMA历史步数。
-    返回: 含基础10维和五维SMA的模型输入表。
+    返回: 保留路由字段、追加9维基础特征与五维SMA的数据表。
     调用位置: train.py、task_api.py。
     """
 
@@ -597,6 +598,9 @@ def prepare_dataset(cfg: ExperimentConfig, force: bool = False) -> dict:
     调用位置: main.py的prepare和all模式。
     """
 
+    if cfg.dataset_mode == "four_uav":
+        from multi_uav import prepare_four_uav_dataset
+        return prepare_four_uav_dataset(cfg, force)
     ensure_directories(cfg)
     if cfg.clean_data_csv.exists() and cfg.dataset_summary_json.exists() and not force:
         return json.loads(cfg.dataset_summary_json.read_text(encoding="utf-8"))

@@ -1,0 +1,300 @@
+{
+  "schema_version": "4.1-four-uav-14d-v1",
+  "model_input_dimension": 14,
+  "feature_columns": [
+    "time_s",
+    "task_duration_s",
+    "position_x_m",
+    "position_y_m",
+    "position_z_m",
+    "wind_speed",
+    "wind_angle",
+    "payload_g",
+    "planned"
+  ],
+  "model_feature_columns": [
+    "time_s",
+    "task_duration_s",
+    "position_x_m",
+    "position_y_m",
+    "position_z_m",
+    "wind_speed",
+    "wind_angle",
+    "payload_g",
+    "planned",
+    "position_x_m_sma",
+    "position_y_m_sma",
+    "position_z_m_sma",
+    "wind_speed_sma",
+    "wind_angle_sma"
+  ],
+  "sma_feature_columns": [
+    "position_x_m_sma",
+    "position_y_m_sma",
+    "position_z_m_sma",
+    "wind_speed_sma",
+    "wind_angle_sma"
+  ],
+  "uav_mapping": {
+    "1": "dji_matrice_100_data/Source",
+    "2": "AMOVFLY-Dataset/UavY",
+    "3": "AMOVFLY-Dataset/UavR",
+    "4": "AMOVFLY-Dataset/UavG"
+  },
+  "routing_only_columns": [
+    "uav_type"
+  ],
+  "wind_angle": "atan2(east,north), radians",
+  "split_policy": "DJI原4.1完整flight留出；AMOVFLY完整flight及同时飞行组70/15/15；val组交替分selection/calibration",
+  "input_boundary": "历史位置、风和状态取自实飞记录，属于规划代理回放，不代表独立真实计划轨迹的部署验证",
+  "rows": 944079,
+  "flights": 452,
+  "uav_counts": [
+    {
+      "uav_type": 1,
+      "name": "无人机1-DJI-Matrice-100",
+      "split": "test",
+      "role": "test",
+      "rows": 48724,
+      "flights": 47
+    },
+    {
+      "uav_type": 1,
+      "name": "无人机1-DJI-Matrice-100",
+      "split": "train",
+      "role": "train",
+      "rows": 113766,
+      "flights": 124
+    },
+    {
+      "uav_type": 1,
+      "name": "无人机1-DJI-Matrice-100",
+      "split": "val",
+      "role": "calibration",
+      "rows": 12709,
+      "flights": 14
+    },
+    {
+      "uav_type": 1,
+      "name": "无人机1-DJI-Matrice-100",
+      "split": "val",
+      "role": "selection",
+      "rows": 13591,
+      "flights": 15
+    },
+    {
+      "uav_type": 2,
+      "name": "无人机2-AMOVFLY-Y",
+      "split": "test",
+      "role": "test",
+      "rows": 49218,
+      "flights": 15
+    },
+    {
+      "uav_type": 2,
+      "name": "无人机2-AMOVFLY-Y",
+      "split": "train",
+      "role": "train",
+      "rows": 217230,
+      "flights": 71
+    },
+    {
+      "uav_type": 2,
+      "name": "无人机2-AMOVFLY-Y",
+      "split": "val",
+      "role": "calibration",
+      "rows": 29328,
+      "flights": 9
+    },
+    {
+      "uav_type": 2,
+      "name": "无人机2-AMOVFLY-Y",
+      "split": "val",
+      "role": "selection",
+      "rows": 19505,
+      "flights": 7
+    },
+    {
+      "uav_type": 3,
+      "name": "无人机3-AMOVFLY-R",
+      "split": "test",
+      "role": "test",
+      "rows": 32331,
+      "flights": 11
+    },
+    {
+      "uav_type": 3,
+      "name": "无人机3-AMOVFLY-R",
+      "split": "train",
+      "role": "train",
+      "rows": 169206,
+      "flights": 59
+    },
+    {
+      "uav_type": 3,
+      "name": "无人机3-AMOVFLY-R",
+      "split": "val",
+      "role": "calibration",
+      "rows": 7364,
+      "flights": 3
+    },
+    {
+      "uav_type": 3,
+      "name": "无人机3-AMOVFLY-R",
+      "split": "val",
+      "role": "selection",
+      "rows": 11225,
+      "flights": 4
+    },
+    {
+      "uav_type": 4,
+      "name": "无人机4-AMOVFLY-G",
+      "split": "test",
+      "role": "test",
+      "rows": 39381,
+      "flights": 14
+    },
+    {
+      "uav_type": 4,
+      "name": "无人机4-AMOVFLY-G",
+      "split": "train",
+      "role": "train",
+      "rows": 133262,
+      "flights": 44
+    },
+    {
+      "uav_type": 4,
+      "name": "无人机4-AMOVFLY-G",
+      "split": "val",
+      "role": "calibration",
+      "rows": 20859,
+      "flights": 7
+    },
+    {
+      "uav_type": 4,
+      "name": "无人机4-AMOVFLY-G",
+      "split": "val",
+      "role": "selection",
+      "rows": 26380,
+      "flights": 8
+    }
+  ],
+  "source_dji_sha256": "4fdb7ba935410b5095a2265a606cf6b23ef703c2003faae6eac07c94e58a8748",
+  "amovfly_source_files": 277,
+  "accepted_amovfly_flights": 252,
+  "rejected": [
+    {
+      "source_file": "D:\\Python-files\\Energy-prediction\\data\\AMOVFLY-Dataset\\sourse\\FAFS\\FAFS\\UavY_P0A20S2_4.csv",
+      "reason": "UavY_P0A20S2_4.csv有效样本不足"
+    },
+    {
+      "source_file": "D:\\Python-files\\Energy-prediction\\data\\AMOVFLY-Dataset\\sourse\\FAFS\\FAFS\\UavY_P0A20S4_4.csv",
+      "reason": "UavY_P0A20S4_4.csv有效样本不足"
+    },
+    {
+      "source_file": "D:\\Python-files\\Energy-prediction\\data\\AMOVFLY-Dataset\\sourse\\FAFS\\FAFS\\UavY_P0A20S6_4.csv",
+      "reason": "UavY_P0A20S6_4.csv有效样本不足"
+    },
+    {
+      "source_file": "D:\\Python-files\\Energy-prediction\\data\\AMOVFLY-Dataset\\sourse\\FAFS\\FAFS\\UavY_P0A20S8_4.csv",
+      "reason": "UavY_P0A20S8_4.csv有效样本不足"
+    },
+    {
+      "source_file": "D:\\Python-files\\Energy-prediction\\data\\AMOVFLY-Dataset\\sourse\\FAVS\\FAVS\\UavG_P0A40VarS2_2.csv",
+      "reason": "UavG_P0A40VarS2_2.csv存在2.800s长断点"
+    },
+    {
+      "source_file": "D:\\Python-files\\Energy-prediction\\data\\AMOVFLY-Dataset\\sourse\\FAVS\\FAVS\\UavR_P0A30VarS8_1.csv",
+      "reason": "UavR_P0A30VarS8_1.csv有效样本不足"
+    },
+    {
+      "source_file": "D:\\Python-files\\Energy-prediction\\data\\AMOVFLY-Dataset\\sourse\\FAVS\\FAVS\\UavR_P200A40VarS4_3.csv",
+      "reason": "UavR_P200A40VarS4_3.csv存在25.000s长断点"
+    },
+    {
+      "source_file": "D:\\Python-files\\Energy-prediction\\data\\AMOVFLY-Dataset\\sourse\\FAVS\\FAVS\\UavY_P0A10VarS4_1.csv",
+      "reason": "UavY_P0A10VarS4_1.csv存在5.022s长断点"
+    },
+    {
+      "source_file": "D:\\Python-files\\Energy-prediction\\data\\AMOVFLY-Dataset\\sourse\\FAVS\\FAVS\\UavY_P0A10VarS4_2.csv",
+      "reason": "UavY_P0A10VarS4_2.csv存在5.022s长断点"
+    },
+    {
+      "source_file": "D:\\Python-files\\Energy-prediction\\data\\AMOVFLY-Dataset\\sourse\\FAVS\\FAVS\\UavY_P0A10VarS6_1.csv",
+      "reason": "UavY_P0A10VarS6_1.csv存在8.999s长断点"
+    },
+    {
+      "source_file": "D:\\Python-files\\Energy-prediction\\data\\AMOVFLY-Dataset\\sourse\\FAVS\\FAVS\\UavY_P0A10VarS8_2.csv",
+      "reason": "UavY_P0A10VarS8_2.csv存在4.200s长断点"
+    },
+    {
+      "source_file": "D:\\Python-files\\Energy-prediction\\data\\AMOVFLY-Dataset\\sourse\\FAVS\\FAVS\\UavY_P0A20VarS2_1.csv",
+      "reason": "UavY_P0A20VarS2_1.csv存在48.560s长断点"
+    },
+    {
+      "source_file": "D:\\Python-files\\Energy-prediction\\data\\AMOVFLY-Dataset\\sourse\\FAVS\\FAVS\\UavY_P0A40VarS4_1.csv",
+      "reason": "UavY_P0A40VarS4_1.csv存在2.010s长断点"
+    },
+    {
+      "source_file": "D:\\Python-files\\Energy-prediction\\data\\AMOVFLY-Dataset\\sourse\\FAVS\\FAVS\\UavY_P0A40VarS4_3.csv",
+      "reason": "UavY_P0A40VarS4_3.csv存在12.790s长断点"
+    },
+    {
+      "source_file": "D:\\Python-files\\Energy-prediction\\data\\AMOVFLY-Dataset\\sourse\\FAVS\\FAVS\\UavY_P0A40VarS8_1.csv",
+      "reason": "UavY_P0A40VarS8_1.csv存在10.600s长断点"
+    },
+    {
+      "source_file": "D:\\Python-files\\Energy-prediction\\data\\AMOVFLY-Dataset\\sourse\\FAVS\\FAVS\\UavY_P0A40VarS8_2.csv",
+      "reason": "UavY_P0A40VarS8_2.csv存在3.000s长断点"
+    },
+    {
+      "source_file": "D:\\Python-files\\Energy-prediction\\data\\AMOVFLY-Dataset\\sourse\\FAVS\\FAVS\\UavY_P200A10VarS8_2.csv",
+      "reason": "UavY_P200A10VarS8_2.csv存在24.370s长断点"
+    },
+    {
+      "source_file": "D:\\Python-files\\Energy-prediction\\data\\AMOVFLY-Dataset\\sourse\\FAVS\\FAVS\\UavY_P200A20VarS2_2.csv",
+      "reason": "UavY_P200A20VarS2_2.csv存在5.230s长断点"
+    },
+    {
+      "source_file": "D:\\Python-files\\Energy-prediction\\data\\AMOVFLY-Dataset\\sourse\\FAVS\\FAVS\\UavY_P200A20VarS4_1.csv",
+      "reason": "UavY_P200A20VarS4_1.csv存在4.020s长断点"
+    },
+    {
+      "source_file": "D:\\Python-files\\Energy-prediction\\data\\AMOVFLY-Dataset\\sourse\\FAVS\\FAVS\\UavY_P200A20VarS4_2.csv",
+      "reason": "UavY_P200A20VarS4_2.csv存在18.200s长断点"
+    },
+    {
+      "source_file": "D:\\Python-files\\Energy-prediction\\data\\AMOVFLY-Dataset\\sourse\\FAVS\\FAVS\\UavY_P200A20VarS6_2.csv",
+      "reason": "UavY_P200A20VarS6_2.csv存在2.190s长断点"
+    },
+    {
+      "source_file": "D:\\Python-files\\Energy-prediction\\data\\AMOVFLY-Dataset\\sourse\\FAVS\\FAVS\\UavY_P200A20VarS6_3.csv",
+      "reason": "UavY_P200A20VarS6_3.csv存在5.790s长断点"
+    },
+    {
+      "source_file": "D:\\Python-files\\Energy-prediction\\data\\AMOVFLY-Dataset\\sourse\\FAVS\\FAVS\\UavY_P200A40VarS2_3.csv",
+      "reason": "UavY_P200A40VarS2_3.csv存在15.400s长断点"
+    },
+    {
+      "source_file": "D:\\Python-files\\Energy-prediction\\data\\AMOVFLY-Dataset\\sourse\\VAFS\\VAFS\\UavR_P400VarAS4_5.csv",
+      "reason": "UavR_P400VarAS4_5.csv存在2.010s长断点"
+    },
+    {
+      "source_file": "D:\\Python-files\\Energy-prediction\\data\\AMOVFLY-Dataset\\sourse\\VAVS\\VAVS\\UavR_P200VarAVarS8_3.csv",
+      "reason": "UavR_P200VarAVarS8_3.csv存在2.180s长断点"
+    }
+  ],
+  "consistency_checks": {
+    "finite": true,
+    "split_overlap": false,
+    "group_overlap": false,
+    "uav_type_enters_model": false,
+    "maximum_energy_error_percent": 3.7625621635823845e-14
+  },
+  "sha256": {
+    "all_4.1.csv": "e597a61f4fca05283fa0f88fe2812a75b13d62e987293f35516f701dc755f767",
+    "train_4.1.csv": "4e43b0b0194568e3be3f84606b4f716251c118265e08b30db273a4f30fc0ff5a",
+    "val_4.1.csv": "9fcbee6c6486bad23873dd6c8974695476285687e064d547d701bb7d984cfccb",
+    "test_4.1.csv": "b346134458d2611980a7d801379a23c1e990546c38a72087d6b5e0c2b327a87e"
+  }
+}
